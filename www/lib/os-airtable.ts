@@ -1,4 +1,6 @@
 import 'server-only';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import type { Workspace } from './os-workspace';
 
 // ROLA OS base. Tables are addressed by ID so a rename in Airtable never breaks the app.
 export const OS_TABLES = {
@@ -16,22 +18,66 @@ export const OS_TABLES = {
   connections: 'tblOt8mU07tVf09pm',
 } as const;
 
+// The NIL account's base is a structure-only copy of the ROLA OS base. Its table IDs differ,
+// so each ROLA table ID maps to its NIL twin. Reps is never mapped: logins always live in ROLA OS.
+// Fill these in from the NIL OS base (Airtable > table > the tbl... part of the URL).
+export const NIL_TABLES: Partial<Record<Exclude<keyof typeof OS_TABLES, 'reps'>, string>> = {};
+
+// Which account this request works in. getUser() opens a holder at the very start of the request
+// (in the route's own context, before its first await) and fills in the account after the
+// permission check. Data tables are refused until it is filled in, so a request can never land
+// in the wrong account by default. Reps (logins) always live in ROLA OS.
+type WsHolder = { ws?: Workspace };
+const wsStore = new AsyncLocalStorage<WsHolder>();
+export function beginRequest(): WsHolder {
+  const holder: WsHolder = {};
+  wsStore.enterWith(holder);
+  return holder;
+}
+// For routes with no signed-in user, such as the public Research Partnership form.
+export function setWorkspace(ws: Workspace) {
+  wsStore.enterWith({ ws });
+}
+export function currentWorkspace(): Workspace | undefined {
+  return wsStore.getStore()?.ws;
+}
+export function nilConfigured() {
+  return Boolean(process.env.NIL_AIRTABLE_BASE_ID) && Object.keys(NIL_TABLES).length === Object.keys(OS_TABLES).length - 1;
+}
+
 export type AirtableRecord = { id: string; createdTime: string; fields: Record<string, unknown> };
 
 export function airtableConnected() {
   return Boolean(process.env.AIRTABLE_API_KEY && process.env.AIRTABLE_BASE_ID);
 }
 
-function base() {
+const ROLA_TO_NIL = (): Record<string, string> =>
+  Object.fromEntries(Object.entries(NIL_TABLES).map(([k, nilId]) => [OS_TABLES[k as keyof typeof OS_TABLES], nilId as string]));
+
+// Resolves the base and table for one call. The NIL account never falls back to ROLA's base:
+// if NIL is not set up, the call fails loudly instead of mixing the two accounts' data.
+function target(path: string) {
   const key = process.env.AIRTABLE_API_KEY;
+  if (!key) throw new Error('Airtable is not connected. Set AIRTABLE_API_KEY and AIRTABLE_BASE_ID in Vercel.');
+  const apiUrl = process.env.AIRTABLE_API_URL || 'https://api.airtable.com/v0';
+  const table = path.split(/[/?]/)[0];
+  const rest = path.slice(table.length);
+  const ws = currentWorkspace();
+  if (table !== OS_TABLES.reps && !ws) throw new Error('No account chosen for this request.');
+  if (ws === 'nil' && table !== OS_TABLES.reps) {
+    const nilBase = process.env.NIL_AIRTABLE_BASE_ID;
+    const nilTable = ROLA_TO_NIL()[table];
+    if (!nilBase || !nilTable) throw new Error('The NIL account is not set up yet. Set NIL_AIRTABLE_BASE_ID and the NIL table IDs.');
+    return { key, url: `${apiUrl}/${nilBase}/${nilTable}${rest}` };
+  }
   const id = process.env.AIRTABLE_BASE_ID;
-  if (!key || !id) throw new Error('Airtable is not connected. Set AIRTABLE_API_KEY and AIRTABLE_BASE_ID in Vercel.');
-  return { key, url: `${process.env.AIRTABLE_API_URL || 'https://api.airtable.com/v0'}/${id}` };
+  if (!id) throw new Error('Airtable is not connected. Set AIRTABLE_API_KEY and AIRTABLE_BASE_ID in Vercel.');
+  return { key, url: `${apiUrl}/${id}/${path}` };
 }
 
 async function call(path: string, init: RequestInit = {}, retried = false): Promise<any> {
-  const { key, url } = base();
-  const res = await fetch(`${url}/${path}`, {
+  const { key, url } = target(path);
+  const res = await fetch(url, {
     ...init,
     cache: 'no-store',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(init.headers || {}) },

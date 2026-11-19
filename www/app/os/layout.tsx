@@ -22,7 +22,7 @@ export default function OsLayout({ children }: { children: React.ReactNode }) {
     <>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&family=Archivo:ital,wght@1,900&display=swap"
         precedence="default"
       />
       <div className="aos-root">{children}</div>

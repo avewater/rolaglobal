@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { OS_TABLES, createRecord, getRecord, updateRecord } from '@/lib/os-airtable';
+import { OS_TABLES, createRecord, getRecord, setWorkspace, updateRecord } from '@/lib/os-airtable';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,6 +89,7 @@ function snapshotFields(b: Record<string, unknown>) {
 }
 
 export async function POST(req: NextRequest) {
+  setWorkspace('rola'); // The public Research Partnership form always belongs to ROLA.
   let b: Record<string, unknown>;
   try {
     b = await req.json();

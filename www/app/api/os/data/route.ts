@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { OS_TABLES, listAll, num, str, list, type AirtableRecord } from '@/lib/os-airtable';
+import { OS_TABLES, listAll, nilConfigured, num, str, list, type AirtableRecord } from '@/lib/os-airtable';
 import { COOKIE, cookieOptions } from '@/lib/os-auth';
 import { can, getUser } from '@/lib/os-session';
 import { CONTACT_FIELDS, LEAD_FIELDS, readActivity, readLead } from '@/lib/os-leads';
@@ -214,6 +214,6 @@ export async function GET(req: NextRequest) {
     tiles.push({ key: 'reports', label: 'Agent reports this week', value: String(recent.length), note: failed ? `${failed} failed` : undefined, go: 'reports', tone: failed ? 'bad' : 'neutral' });
   }
 
-  const data: OsData = { user, generatedAt: new Date().toISOString(), tiles, contacts, mentions, accounts, items, team, schools, reports, decisions, agents, errors };
+  const data: OsData = { user, nilReady: user.perms.includes('nil_workspace') && nilConfigured(), generatedAt: new Date().toISOString(), tiles, contacts, mentions, accounts, items, team, schools, reports, decisions, agents, errors };
   return NextResponse.json(data, { headers: { 'Cache-Control': 'no-store' } });
 }

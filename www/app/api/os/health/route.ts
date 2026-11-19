@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { nilConfigured } from '@/lib/os-airtable';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,8 @@ export async function GET() {
     AIRTABLE_BASE_ID: base ? (base === 'appCmpvREM4pWbpsu' ? 'set, correct' : 'set, but not the ROLA OS base') : 'MISSING',
     AIRTABLE_API_KEY: key ? (key.startsWith('pat') ? 'set' : 'set, but does not look like an Airtable token (should start with pat)') : 'MISSING',
     OS_SESSION_SECRET: secret ? (secret.length >= 32 ? 'set' : 'set, but too short (needs 32+ characters)') : 'MISSING',
+    NIL_AIRTABLE_BASE_ID: process.env.NIL_AIRTABLE_BASE_ID ? 'set' : 'MISSING (NIL account off)',
+    nil_account: nilConfigured() ? 'ready' : 'not set up',
     environment: process.env.VERCEL_ENV || 'unknown',
   };
   if (key && base) {

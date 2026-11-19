@@ -79,6 +79,7 @@ async function act(user: OsUser, b: any): Promise<Record<string, unknown>> {
   const t = (v: unknown, max = 4000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
   if (b.action === 'draft') {
+    if (user.workspace === 'nil') throw new Refuse('AI drafting uses ROLA templates and is ROLA only for now.', 409);
     const accountId = t(b.account, 20);
     const { account, lead } = await leadFor(accountId);
     if (!lead) throw new Refuse('This account is not linked to a lead.');

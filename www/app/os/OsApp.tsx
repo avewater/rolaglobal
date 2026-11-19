@@ -20,6 +20,7 @@ import {
   type SectionKey,
   type Tile,
 } from '@/lib/os-roles';
+import { WS_INFO, type Workspace } from '@/lib/os-workspace';
 
 type Phase = 'loading' | 'signed_out' | 'ready' | 'error';
 
@@ -190,14 +191,33 @@ export default function OsApp() {
       </div>
     );
 
+  const ws: Workspace = data.user.workspace ?? 'rola';
+  const switchTo = async (to: Workspace) => {
+    if (to === ws) return;
+    const r = await fetch('/api/os/workspace', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ workspace: to }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      setToast(j.error || 'Could not switch accounts.');
+      return;
+    }
+    setOpenId(null);
+    window.location.hash = 'queue';
+    await load();
+    setToast(`Switched to ${WS_INFO[to].name}.`);
+  };
+
   const current = sections.find((s) => s.key === section);
   const subAccount = section === 'accounts' && sub ? accounts.find((a) => a.id === sub) : undefined;
 
   return (
-    <div className="aos-app">
+    <div className="aos-app" data-ws={ws}>
       <header className="aos-appbar">
         <div className="aos-appbar-in">
-          <a className="aos-brand" href="#queue">ROLA <span>OS</span></a>
+          {data.nilReady || ws === 'nil' ? (
+            <AccountSwitcher current={ws} onSwitch={switchTo} />
+          ) : (
+            <a className="aos-brand" href="#queue">ROLA <span>OS</span></a>
+          )}
           <NavMenu sections={sections} current={section} go={go} />
           <div className="aos-appbar-right">
             <button className="aos-ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Refreshing' : 'Refresh'}</button>
@@ -245,6 +265,69 @@ export default function OsApp() {
         />
       )}
       {toast && <div className="aos-toast" role="status">{toast}</div>}
+    </div>
+  );
+}
+
+// The wordmark for each account. Same layout, different identity.
+function Brand({ ws }: { ws: Workspace }) {
+  return ws === 'nil' ? (
+    <span className="aos-brand aos-brand-nil">NIL<span>.</span> <small>OS</small></span>
+  ) : (
+    <span className="aos-brand">ROLA <span>OS</span></span>
+  );
+}
+
+// Account switcher, like switching accounts on Instagram: the brand opens a menu of accounts.
+function AccountSwitcher({ current, onSwitch }: { current: Workspace; onSwitch: (w: Workspace) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    document.title = current === 'nil' ? 'NIL OS' : 'ROLA OS';
+  }, [current]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <div className="aos-switch" ref={ref}>
+      <button className="aos-switch-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} aria-label={`Account: ${WS_INFO[current].name}. Switch account`}>
+        <Brand ws={current} />
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+      </button>
+      {open && (
+        <div className="aos-switch-menu" role="menu">
+          <div className="aos-eyebrow aos-switch-head">Switch account</div>
+          {(['rola', 'nil'] as Workspace[]).map((w) => (
+            <button
+              key={w}
+              role="menuitemradio"
+              aria-checked={w === current}
+              className="aos-switch-item"
+              onClick={() => {
+                setOpen(false);
+                onSwitch(w);
+              }}
+            >
+              <span className={`aos-switch-badge aos-switch-badge-${w}`} aria-hidden="true">{WS_INFO[w].short}</span>
+              <span className="aos-switch-text">
+                <strong>{WS_INFO[w].name}</strong>
+                <span className="aos-muted aos-small">{WS_INFO[w].tagline}</span>
+              </span>
+              {w === current && (
+                <svg className="aos-switch-check" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

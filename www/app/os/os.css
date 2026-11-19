@@ -273,3 +273,42 @@ a.aos-chip { color: var(--fg); text-decoration: none; }
 .aos-send-msg { background: var(--bg); border: 1px solid var(--line); padding: 12px 14px; white-space: pre-wrap; font-size: 15px; line-height: 1.5; }
 .aos-steps { margin: 0; padding-left: 18px; }
 .aos-btn-gold { background: var(--gold-dk); border-color: var(--gold-dk); }
+
+/* Account switcher (ROLA / NIL). Same layout, different account. */
+.aos-switch { position: relative; }
+.aos-switch-btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 0; padding: 6px 4px; min-height: 44px; color: var(--fg); }
+.aos-switch-btn .aos-brand { font-size: 20px; white-space: nowrap; }
+.aos-switch-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; width: 280px; background: #ffffff; border: 1px solid var(--line2); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12); padding: 8px; display: grid; gap: 2px; }
+.aos-switch-head { padding: 6px 8px 8px; }
+.aos-switch-item { display: grid; grid-template-columns: 40px 1fr 16px; align-items: center; gap: 12px; width: 100%; text-align: left; background: transparent; border: 0; padding: 8px; min-height: 52px; color: #111111; }
+.aos-switch-item:hover { background: #f2f2f2; }
+.aos-switch-text { display: grid; line-height: 1.25; }
+.aos-switch-badge { width: 40px; height: 40px; display: grid; place-items: center; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; border-radius: 50%; }
+.aos-switch-badge-rola { background: #0b1b2b; color: #ffffff; font-family: var(--serif); }
+.aos-switch-badge-nil { background: #111111; color: #d4ff3a; font-style: italic; font-weight: 900; }
+.aos-switch-check { color: #111111; }
+.aos-brand-nil { font-family: 'Archivo', var(--sans); font-weight: 900; font-style: italic; letter-spacing: -0.02em; }
+.aos-brand-nil > span { color: var(--fg); background: #d4ff3a; padding: 0 2px; }
+.aos-brand-nil small { font-family: var(--sans); font-style: normal; font-weight: 700; font-size: 12px; letter-spacing: 0.14em; color: var(--muted); }
+
+/* NIL account theme: ink, paper and highlighter. Only colors change; the layout is identical. */
+.aos-app[data-ws='nil'] {
+  --bg: #f6f4ef;
+  --card: #ffffff;
+  --card2: #ebe8e0;
+  --line: #dcd8ce;
+  --line2: #c4bfb3;
+  --fg: #111111;
+  --muted: #55524b;
+  --gold: #4b6400;
+  --gold-dk: #111111;
+  background: var(--bg);
+  min-height: 100vh;
+}
+.aos-app[data-ws='nil'] .aos-appbar { background: rgba(246, 244, 239, 0.97); border-bottom: 3px solid #d4ff3a; }
+.aos-app[data-ws='nil'] .aos-btn:hover:not(:disabled) { background: #333333; }
+.aos-app[data-ws='nil'] :focus-visible { outline-color: #111111; }
+.aos-app[data-ws='nil'] .aos-pinned,
+.aos-app[data-ws='nil'] .aos-notebox { background: #f4fbdc; border-color: #c8e07a; }
+.aos-app[data-ws='nil'] .aos-seg button[aria-pressed='true'] .aos-count { color: #d4ff3a; }
+.aos-app[data-ws='nil'] .aos-h1 { font-family: 'Archivo', var(--sans); font-weight: 900; font-style: italic; letter-spacing: -0.01em; }
