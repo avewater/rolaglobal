@@ -12,12 +12,46 @@ const TIMES = ['Afternoon (12 to 3 PM Pacific)', 'Evening (5 to 7 PM Pacific)'];
 const TOPICS = ['Protecting my NIL income', 'Taxes and setting up a business', 'Starting a foundation or camp', 'Life after my sport'];
 const YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Grad student', 'Other'];
 
+// Consent shown on /workshop. Change CONSENT_VERSION whenever the privacy note or checkbox wording changes,
+// so every signup records which wording the athlete agreed to.
+const CONSENT_VERSION = '2026-12-07';
+const CONSENT_TEXT = "I am 18 or older. It's OK to email me the workshop date and details, and to ask for my feedback after.";
+
+// LOCKED WEBINARS. Add one line per confirmed session once the date and time are set; Event markup
+// (schema.org) for each upcoming one is added to /workshop automatically, and past ones drop off by themselves.
+// start: Pacific time with offset, e.g. '2026-12-17T17:00:00-08:00'. join_url: the page where they join (optional).
+const SESSIONS: { start: string; minutes: number; join_url?: string }[] = [];
+
+function eventLd(x: { start: string; minutes: number; join_url?: string }) {
+  // End time in the same Pacific offset as the start: shift to local wall time, add the length, re-attach the offset.
+  const off = x.start.slice(-6);
+  const offMin = (off.startsWith('-') ? -1 : 1) * (Number(off.slice(1, 3)) * 60 + Number(off.slice(4, 6)));
+  const endIso = new Date(new Date(x.start).getTime() + (offMin + x.minutes) * 60e3).toISOString().slice(0, 19) + off;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: 'Free NIL Workshop for College Athletes',
+    description: 'Online workshop on how NIL money is taxed, when an LLC makes sense, what to check before you sign a deal and how to build for life after your sport. Education, not legal or tax advice.',
+    startDate: x.start,
+    endDate: endIso,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+    location: { '@type': 'VirtualLocation', url: x.join_url || 'https://rolaglobal.com/workshop' },
+    image: ['https://rolaglobal.com/images/og-workshop.png'],
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: 'https://rolaglobal.com/workshop', validFrom: '2026-12-01T00:00:00-08:00' },
+    organizer: { '@type': 'Organization', name: 'ROLA', url: 'https://rolaglobal.com' },
+  };
+}
+
 const clip = (v: unknown, n = 200) => String(v ?? '').trim().slice(0, n);
 const many = (v: unknown, allowed: string[]) =>
   Array.isArray(v) ? [...new Set(v.map((x) => clip(x, 80)).filter((x) => allowed.includes(x)))] : [];
 
 export async function GET() {
-  return NextResponse.json({ thursdays: THURSDAYS }, { headers: { 'Cache-Control': 'public, max-age=60' } });
+  const now = Date.now();
+  const sessions = SESSIONS.filter((x) => new Date(x.start).getTime() + x.minutes * 60e3 > now).map(eventLd);
+  return NextResponse.json({ thursdays: THURSDAYS, sessions }, { headers: { 'Cache-Control': 'public, max-age=60' } });
 }
 
 export async function POST(req: NextRequest) {
@@ -42,9 +76,10 @@ export async function POST(req: NextRequest) {
   }
   if (!thursdays.length) return NextResponse.json({ error: 'Pick at least one Thursday.' }, { status: 400 });
   if (!times.length) return NextResponse.json({ error: 'Pick a time of day.' }, { status: 400 });
-  if (b.is_adult !== true) return NextResponse.json({ error: 'This workshop is for athletes 18 and older.' }, { status: 400 });
-  if (b.email_consent !== true) {
-    return NextResponse.json({ error: 'Check the box so we can email you the date.' }, { status: 400 });
+  // One required box covers age and email consent. Older page versions sent is_adult + email_consent.
+  const consented = b.consent === true || (b.is_adult === true && b.email_consent === true);
+  if (!consented) {
+    return NextResponse.json({ error: 'Check the box to confirm you are 18 or older and that we can email you.' }, { status: 400 });
   }
 
   const phone = clip(b.phone, 40);
@@ -64,6 +99,10 @@ export async function POST(req: NextRequest) {
       guests,
       is_adult: true,
       email_consent: true,
+      // Saved with every signup: the exact wording agreed to, its version and the time (server clock).
+      consent_text: b.consent === true ? CONSENT_TEXT : 'Legacy form: I am 18 or older. / It’s OK to email me the workshop date and details.',
+      consent_version: b.consent === true ? CONSENT_VERSION : 'pre-2026-12-07',
+      consent_at: new Date().toISOString(),
       status: "RSVP'd",
       ...(phone ? { phone } : {}),
       ...(year ? { year } : {}),
