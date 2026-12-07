@@ -4,7 +4,9 @@ import { OS_TABLES, createRecord } from '@/lib/os-airtable';
 export const dynamic = 'force-dynamic';
 
 // Workshop RSVP form on /workshop. One submission = one row in Workshop RSVPs.
-// Choices must match the Airtable select options exactly.
+// THIS IS THE ONE PLACE TO CHANGE WORKSHOP DATES. The page loads them from GET /api/rsvp.
+// Each date must also exist as an option on the Airtable field available_thursdays
+// (typecast is off, so a missing option is refused, never invented).
 const THURSDAYS = ['Thu, Dec 17', 'Thu, Jan 7', 'Thu, Jan 14', 'Thu, Jan 21'];
 const TIMES = ['Afternoon (12 to 3 PM Pacific)', 'Evening (5 to 7 PM Pacific)'];
 const TOPICS = ['Protecting my NIL income', 'Taxes and setting up a business', 'Starting a foundation or camp', 'Life after my sport'];
@@ -13,6 +15,10 @@ const YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Grad student', 'Oth
 const clip = (v: unknown, n = 200) => String(v ?? '').trim().slice(0, n);
 const many = (v: unknown, allowed: string[]) =>
   Array.isArray(v) ? [...new Set(v.map((x) => clip(x, 80)).filter((x) => allowed.includes(x)))] : [];
+
+export async function GET() {
+  return NextResponse.json({ thursdays: THURSDAYS }, { headers: { 'Cache-Control': 'public, max-age=60' } });
+}
 
 export async function POST(req: NextRequest) {
   let b: Record<string, unknown>;

@@ -402,6 +402,19 @@ footer a:hover { color: var(--ink); }
       document.querySelectorAll('[data-name="' + name + '"] input:checked'),
       function (i) { return i.value; });
   };
+  // Dates come from the server so they only live in one place. The HTML list is the fallback.
+  fetch('/api/rsvp').then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !Array.isArray(j.thursdays) || !j.thursdays.length) return;
+    var box = document.querySelector('[data-name="available_thursdays"]');
+    box.innerHTML = '';
+    j.thursdays.forEach(function (d) {
+      var l = document.createElement('label'); l.className = 'pill';
+      var i = document.createElement('input'); i.type = 'checkbox'; i.value = d;
+      var s = document.createElement('span'); s.textContent = d;
+      l.appendChild(i); l.appendChild(s); box.appendChild(l);
+    });
+  }).catch(function () {});
+
   function fail(msg) { err.textContent = msg; err.hidden = false; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
   form.addEventListener('submit', function (e) {
