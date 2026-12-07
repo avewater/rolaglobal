@@ -14,6 +14,7 @@ export const OS_TABLES = {
   accounts: 'tbl2nGeTWCwOcpNTY',
   items: 'tbl4rTnvpadx2OGBx',
   connections: 'tblOt8mU07tVf09pm',
+  rsvps: 'tblJPYRvkHphKGJFd',
 } as const;
 
 export type AirtableRecord = { id: string; createdTime: string; fields: Record<string, unknown> };
