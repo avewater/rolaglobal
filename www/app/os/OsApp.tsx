@@ -7,6 +7,13 @@ import { OutreachView } from './outreach';
 import { TeamReport } from './team';
 import { AccountsView, DraftsView, DueForMe, TasksView, type Acx } from './accounts';
 import { ProfileForm } from './profile';
+import { StoriesView } from './stories';
+import { NotesView } from './notes';
+import { LibraryView } from './library';
+import { EventsView } from './events';
+import { InterviewsView } from './interviews';
+import { ChatView } from './chat';
+import './studio.css';
 import {
   REASON_STAGES,
   SAMPLE_FLOOR,
@@ -22,6 +29,7 @@ import {
 } from '@/lib/os-roles';
 
 type Phase = 'loading' | 'signed_out' | 'ready' | 'error';
+const WIDE: SectionKey[] = ['stories', 'notes', 'chat', 'interviews'];
 
 export default function OsApp() {
   const [phase, setPhase] = useState<Phase>('loading');
@@ -205,7 +213,7 @@ export default function OsApp() {
         </div>
       </header>
 
-      <main className="aos-main">
+      <main className={`aos-main${WIDE.includes(section) ? ' aos-main-wide' : ''}`}>
         <h1 className="aos-h1">{subAccount ? subAccount.name : current?.label}</h1>
         {data.errors.length > 0 && <div className="aos-banner">Could not load: {data.errors.join(', ')}. The rest is current.</div>}
 
@@ -229,6 +237,12 @@ export default function OsApp() {
         {section === 'decisions' && <Decisions data={data} />}
         {section === 'agents' && <Agents data={data} />}
         {section === 'profile' && <ProfileSection data={data} onSaved={setUser} notify={setToast} />}
+        {section === 'stories' && <StoriesView user={data.user} notify={setToast} />}
+        {section === 'notes' && <NotesView user={data.user} notify={setToast} />}
+        {section === 'library' && <LibraryView user={data.user} notify={setToast} />}
+        {section === 'events' && <EventsView user={data.user} notify={setToast} />}
+        {section === 'interviews' && <InterviewsView user={data.user} notify={setToast} />}
+        {section === 'chat' && <ChatView user={data.user} team={data.team ?? []} notify={setToast} />}
       </main>
 
       {openId && <LeadDrawer key={openId} id={openId} crm={crm} onClose={() => setOpenId(null)} />}
@@ -264,7 +278,7 @@ function NavMenu({ sections, current, go }: { sections: ReturnType<typeof sectio
       document.removeEventListener('keydown', esc);
     };
   }, [open]);
-  const groups = ['Work', 'Overview', 'Intelligence', 'Settings'] as const;
+  const groups = ['Work', 'Studio', 'Overview', 'Intelligence', 'Settings'] as const;
   const label = sections.find((s) => s.key === current)?.label || 'Menu';
   return (
     <div className="aos-nav" ref={ref}>

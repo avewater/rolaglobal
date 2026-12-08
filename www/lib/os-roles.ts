@@ -24,16 +24,31 @@ export const PERMS = [
   'accounts',
   'assign_tasks',
   'approve_outreach',
+  'stories',
+  'library',
+  'interviews',
+  'events',
+  'chat',
+  'notes',
 ] as const;
 export type Perm = (typeof PERMS)[number];
 
 export const ROLE_DEFAULTS: Record<Role, Perm[]> = {
   Admin: [...PERMS],
-  Partner: ['today', 'accounts', 'pipeline', 'see_contact', 'edit_leads', 'athletes', 'workshops', 'partnerships', 'report', 'foundations', 'reports', 'tools', 'playbook'],
+  Partner: ['today', 'accounts', 'pipeline', 'see_contact', 'edit_leads', 'athletes', 'workshops', 'partnerships', 'report', 'foundations', 'reports', 'tools', 'playbook', 'stories', 'library', 'interviews', 'events', 'chat', 'notes'],
   // VA is the Outreach role (Rein): works the pipeline end to end, no revenue, no import.
   // assign_tasks: Rein can assign account tasks to teammates (Michael, Nov 6).
-  VA: ['today', 'accounts', 'assign_tasks', 'pipeline', 'see_contact', 'edit_leads', 'workshops', 'reports', 'tools', 'playbook'],
-  Facilitator: ['today', 'accounts', 'athletes', 'workshops', 'tools', 'playbook'],
+  VA: ['today', 'accounts', 'assign_tasks', 'pipeline', 'see_contact', 'edit_leads', 'workshops', 'reports', 'tools', 'playbook', 'library', 'chat', 'notes'],
+  Facilitator: ['today', 'accounts', 'athletes', 'workshops', 'tools', 'playbook', 'events', 'chat', 'notes'],
+};
+
+// Intern teams (Reps.os_team). A team adds its sections on top of the role.
+export const TEAMS = ['Outreach', 'Video Reporting', 'Events'] as const;
+export type Team = (typeof TEAMS)[number];
+export const TEAM_PERMS: Record<Team, Perm[]> = {
+  Outreach: ['accounts', 'pipeline', 'see_contact', 'edit_leads', 'library', 'chat', 'notes'],
+  'Video Reporting': ['stories', 'library', 'interviews', 'chat', 'notes'],
+  Events: ['events', 'library', 'chat', 'notes'],
 };
 
 // Which agents' reports each role may read.
@@ -49,25 +64,33 @@ export function isRole(v: unknown): v is Role {
   return typeof v === 'string' && (ROLES as readonly string[]).includes(v);
 }
 
-export function effectivePerms(role: Role, grant: string[] = [], revoke: string[] = []): Perm[] {
+export function effectivePerms(role: Role, grant: string[] = [], revoke: string[] = [], teams: string[] = []): Perm[] {
   if (role === 'Admin') return [...PERMS];
   const set = new Set<string>([...ROLE_DEFAULTS[role], ...grant]);
+  for (const t of teams) if ((TEAMS as readonly string[]).includes(t)) TEAM_PERMS[t as Team].forEach((p) => set.add(p));
   for (const r of revoke) set.delete(r);
   return PERMS.filter((p) => set.has(p));
 }
 
 export type SectionKey =
   | 'queue' | 'tasks' | 'accounts' | 'drafts' | 'pipeline'
-  | 'today' | 'schools' | 'reports' | 'decisions' | 'agents' | 'import' | 'profile' | 'connections' | 'outreach' | 'team';
-export type SectionGroup = 'Work' | 'Overview' | 'Intelligence' | 'Settings';
+  | 'today' | 'schools' | 'reports' | 'decisions' | 'agents' | 'import' | 'profile' | 'connections' | 'outreach' | 'team'
+  | 'chat' | 'notes' | 'stories' | 'interviews' | 'library' | 'events';
+export type SectionGroup = 'Work' | 'Studio' | 'Overview' | 'Intelligence' | 'Settings';
 export const SECTIONS: { key: SectionKey; label: string; perm: Perm | null; group: SectionGroup }[] = [
   { key: 'queue', label: 'My Queue', perm: null, group: 'Work' },
+  { key: 'chat', label: 'Messages', perm: 'chat', group: 'Work' },
+  { key: 'notes', label: 'Notes', perm: 'notes', group: 'Work' },
+  { key: 'events', label: 'Events', perm: 'events', group: 'Work' },
   { key: 'tasks', label: 'Tasks', perm: 'accounts', group: 'Work' },
   { key: 'accounts', label: 'Accounts', perm: 'accounts', group: 'Work' },
   { key: 'drafts', label: 'Drafts', perm: 'accounts', group: 'Work' },
   { key: 'pipeline', label: 'Leads', perm: 'pipeline', group: 'Work' },
   { key: 'outreach', label: 'LinkedIn outreach', perm: 'edit_leads', group: 'Work' },
   { key: 'connections', label: 'Connections', perm: 'edit_leads', group: 'Work' },
+  { key: 'stories', label: 'Story board', perm: 'stories', group: 'Studio' },
+  { key: 'interviews', label: 'Interviews', perm: 'interviews', group: 'Studio' },
+  { key: 'library', label: 'Library', perm: 'library', group: 'Studio' },
   { key: 'today', label: 'Dashboard', perm: 'today', group: 'Overview' },
   { key: 'schools', label: 'Schools', perm: 'pipeline', group: 'Overview' },
   { key: 'team', label: 'Team report', perm: 'manage_team', group: 'Intelligence' },
@@ -252,3 +275,84 @@ export const OUTREACH = {
 export const TOUCH_GOAL: Record<number, string> = { 1: 'Get a reply', 2: 'Give value', 3: 'Close the loop' };
 export const CONNECTION_TRIAGE = ['Untriaged', 'Fit', 'Not now', 'No'] as const;
 export type Connection = { id: string; name: string; title: string; company: string; email: string; linkedin_url: string; connected_on: string; triage: string; lead: string; score: number };
+
+// ---- Studio: stories, notes, library, interviews ----
+export const STORY_STAGES = ['Idea', 'Interview', 'Proposals', 'Selected', 'Guest review', 'In production', 'Published'] as const;
+export type StoryStage = (typeof STORY_STAGES)[number];
+export const BRANDS = ['nameimagelikeness.org', 'Law for Athletes', 'ROLA Report'] as const;
+export const FORMATS = ['Video report', 'Article', 'Clip', 'Stat graphic'] as const;
+export const STORY_COLORS = ['Gold', 'Blue', 'Green', 'Rose', 'Gray'] as const;
+export type Story = {
+  id: string; title: string; stage: string; summary: string; brands: string[]; format: string; color: string;
+  x: number; y: number; guest: string; guest_approved: boolean; guest_approved_on: string;
+  owner_rec: string; owner_name: string; source_url: string; interview_rec: string; published_links: string; due: string;
+  created_by: string; created: string;
+};
+export type Note = { id: string; title: string; body: string; owner_rec: string; owner_name: string; shared: boolean; pinned: boolean; folder: string; interview_rec: string; updated_at: string; created: string };
+export const LIBRARY_SOURCES = ['ROLA Report', 'Law for Athletes', 'nameimagelikeness.org'] as const;
+export const VIDEO_STATUSES = ['Not started', 'Scripted', 'Recorded', 'Edited', 'Published'] as const;
+export type LibraryItem = { id: string; title: string; url: string; source: string; published: string; summary: string; video_status: string; story_rec: string; tags: string; added_by: string; created: string };
+export type FoundArticle = { title: string; url: string; source: string; published: string; summary: string };
+export type Candidate = {
+  id: string; title: string; angle: string; quote: string; score: number; why: string; brand: string;
+  picked: boolean; cited: string; comments: { by: string; text: string; at: string }[]; redraft: string; story_rec: string;
+};
+export type Interview = {
+  id: string; guest: string; held_on: string; source: string; transcript_chars: number; consent_recording: boolean; consent_all_brands: boolean;
+  status: string; candidates: Candidate[]; extracted_at: string; created_by: string; created: string;
+};
+
+// ---- Events ----
+export const EVENT_TYPES = ['Webinar', 'Lunch and learn', 'Workshop', 'Campus event'] as const;
+export const EVENT_STATUSES = ['Planning', 'Promoting', 'Ready', 'Done', 'Canceled'] as const;
+export const CAMPUS_PERMISSION = ['Not needed', 'Requested', 'Approved'] as const;
+export type CheckItem = { id: string; text: string; done: boolean; owner: string; due_offset: number; done_by?: string };
+export type OsEvent = {
+  id: string; name: string; type: string; status: string; starts_at: string; ends_at: string; campus: string; location: string; join_link: string;
+  speaker: string; educator: string; filmed: boolean; campus_permission: string; releases: number; rsvp_goal: number; counts_workshop_rsvps: boolean;
+  headcount: number; sports_count: number; schools_count: number; top_questions: string; checklist: CheckItem[]; notes: string;
+  owner_rec: string; owner_name: string; created_by: string; created: string;
+};
+// Checklist template: due_offset is days relative to the event (negative = before).
+export const CHECKLIST_TEMPLATE: Record<string, Omit<CheckItem, 'id' | 'done'>[]> = {
+  base: [
+    { text: 'Confirm date, time and room or link', owner: '', due_offset: -21 },
+    { text: 'Confirm speaker and educator', owner: '', due_offset: -21 },
+    { text: 'Publish the RSVP page and share link', owner: '', due_offset: -14 },
+    { text: 'Promote on all three brands', owner: '', due_offset: -10 },
+    { text: 'Reminder to everyone who RSVP’d', owner: '', due_offset: -1 },
+    { text: 'Poll link ready for the day', owner: '', due_offset: -1 },
+    { text: 'Record headcount and event stats', owner: '', due_offset: 0 },
+    { text: 'Thank-you note to speaker and attendees', owner: '', due_offset: 1 },
+    { text: 'Recap post and clips handed to Video Reporting', owner: '', due_offset: 3 },
+  ],
+  campus: [
+    { text: 'Campus permission requested', owner: '', due_offset: -21 },
+    { text: 'Food ordered', owner: '', due_offset: -5 },
+    { text: 'Signage printed', owner: '', due_offset: -3 },
+  ],
+  filmed: [
+    { text: 'Filming approved by campus', owner: '', due_offset: -14 },
+    { text: 'Release forms printed and signed on site', owner: '', due_offset: 0 },
+    { text: 'Filming-in-progress sign and no-camera seating', owner: '', due_offset: 0 },
+  ],
+};
+
+// ---- Chat ----
+export type ChatChannel = { id: string; name: string; kind: 'channel' | 'dm'; private: boolean; members: string[]; unread: number; mentions: number; last_at: string | null; last_text: string; last_by: string };
+export type ChatMessage = {
+  id: number;
+  channel_id: string;
+  author_rec: string;
+  author_name: string;
+  body: string;
+  mentions: string[];
+  created_at: string;
+  edited_at: string | null;
+  task_owner: string | null;
+  task_owner_name: string | null;
+  task_done: boolean;
+  deleted?: boolean;
+  channel_name?: string;
+};
+export type ChatPerson = { id: string; name: string; teams: string[] };

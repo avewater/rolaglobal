@@ -105,7 +105,7 @@ export async function resolveAssignee(user: OsUser, wanted: unknown) {
   if (!user.perms.includes('assign_tasks')) throw new Refuse('You do not have permission to assign tasks to others.', 403);
   const rep = await getRecord(OS_TABLES.reps, String(wanted));
   if (!rep || rep.fields.active !== true || !isRole(rep.fields.os_role)) throw new Refuse('That teammate was not found.');
-  const perms = effectivePerms(rep.fields.os_role, list(rep.fields.os_grant), list(rep.fields.os_revoke));
+  const perms = effectivePerms(rep.fields.os_role, list(rep.fields.os_grant), list(rep.fields.os_revoke), list(rep.fields.os_team));
   if (!perms.includes('accounts')) throw new Refuse(`${str(rep.fields.rep_name)} does not have access to accounts, so cannot be assigned tasks.`);
   return { assignee_rec: rep.id, assignee_name: str(rep.fields.rep_name) };
 }
