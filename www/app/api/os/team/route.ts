@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { OS_TABLES, listAll, str, updateRecords } from '@/lib/os-airtable';
 import { can, getUser } from '@/lib/os-session';
-import { LEAD_STAGES, isOpenStage } from '@/lib/os-roles';
+import { LEAD_STAGES, isOpenStage, storeOwner } from '@/lib/os-roles';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -118,7 +118,7 @@ export async function GET(req: NextRequest) {
 async function workOf(rep: { id: string; name: string }) {
   const first = rep.name.split(' ')[0];
   const [leads, accounts, items] = await Promise.all([
-    listAll(OS_TABLES.contacts, { fields: ['lead_owner'], filterByFormula: `{lead_owner} = '${first.replace(/'/g, "\\'")}'`, max: 20000 }),
+    listAll(OS_TABLES.contacts, { fields: ['lead_owner'], filterByFormula: `{lead_owner} = '${storeOwner(first).replace(/'/g, "\\'")}'`, max: 20000 }),
     listAll(OS_TABLES.accounts, { fields: ['owner_rec'], filterByFormula: `{owner_rec} = '${rep.id}'`, max: 20000 }),
     listAll(OS_TABLES.items, { fields: ['assignee_rec', 'status', 'review'], filterByFormula: `AND({status} = 'Open', OR({assignee_rec} = '${rep.id}', {review} = '${first.replace(/'/g, "\\'")}'))`, max: 20000 }),
   ]);
