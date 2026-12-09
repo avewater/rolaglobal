@@ -1,5 +1,5 @@
 import { OS_TABLES, createRecord, deleteRecord, getRecord, list, listAll, updateRecord } from '@/lib/os-airtable';
-import { Refuse, clip, isRec, pick, readEvent, route, safeUrl, uid } from '@/lib/os-studio';
+import { Refuse, clip, isRec, pick, readEvent, readPartner, route, safeUrl, uid } from '@/lib/os-studio';
 import { CAMPUS_PERMISSION, CHECKLIST_TEMPLATE, EVENT_STATUSES, EVENT_TYPES, type CheckItem, type OsEvent } from '@/lib/os-roles';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +18,8 @@ async function rsvpSummary() {
 
 export const GET = route('events', async () => {
   const [rows, rsvps] = await Promise.all([listAll(OS_TABLES.events, { max: 2000 }), rsvpSummary().catch(() => null)]);
-  return { events: rows.map(readEvent), rsvps };
+  const partners = await listAll(OS_TABLES.partners, { max: 2000 }).catch(() => []);
+  return { events: rows.map(readEvent), rsvps, partners: partners.map(readPartner).sort((a, b) => a.name.localeCompare(b.name)) };
 });
 
 const inPerson = (type: string) => type !== 'Webinar';
@@ -48,6 +49,8 @@ function editable(b: Record<string, unknown>) {
   if ('counts_workshop_rsvps' in b) f.counts_workshop_rsvps = b.counts_workshop_rsvps === true;
   if ('top_questions' in b) f.top_questions = clip(b.top_questions, 6000);
   if ('notes' in b) f.notes = clip(b.notes, 20000);
+  if ('handoff' in b) f.handoff = clip(b.handoff, 20000);
+  if ('recap' in b) f.recap = clip(b.recap, 20000);
   return f;
 }
 
@@ -103,6 +106,18 @@ export const POST = route('events', async (user, req) => {
     if (!text) throw new Refuse('Write the step first.');
     return saveList([...ev.checklist, { id: uid(), text, done: false, owner: clip(b.owner, 80), due_offset: Math.round(Number(b.due_offset) || 0) }].sort((a, z) => a.due_offset - z.due_offset));
   }
+  // Student orgs on this event, from the shared Partners directory.
+  if (b.action === 'set_partners') {
+    const ids = (Array.isArray(b.ids) ? b.ids : []).filter(isRec).slice(0, 30);
+    return { event: readEvent(await updateRecord(OS_TABLES.events, ev.id, { partners: JSON.stringify([...new Set(ids)]) })) };
+  }
+  // RSVP check-ins leading up to the event: one count per day, so the trend shows whether promotion is working.
+  if (b.action === 'log_rsvp') {
+    const count = n(b.count);
+    const date = new Date().toISOString().slice(0, 10);
+    const log = [...ev.rsvp_log.filter((x) => x.date !== date), { date, count }].sort((a, z) => a.date.localeCompare(z.date)).slice(-120);
+    return { event: readEvent(await updateRecord(OS_TABLES.events, ev.id, { rsvp_log: JSON.stringify(log) })) };
+  }
   if (b.action === 'remove_item') return saveList(ev.checklist.filter((c) => c.id !== b.item));
 
   // Reuse a past event as a template: same setup, fresh checklist, no date or stats.
@@ -119,6 +134,8 @@ export const POST = route('events', async (user, req) => {
       filmed: ev.filmed,
       rsvp_goal: ev.rsvp_goal,
       counts_workshop_rsvps: ev.counts_workshop_rsvps,
+      partners: JSON.stringify(ev.partners),
+      ...(ev.recap ? { notes: `From last time (${ev.name}): ${ev.recap}`.slice(0, 20000) } : {}),
       checklist: JSON.stringify(ev.checklist.map((c) => ({ ...c, id: uid(), done: false, done_by: undefined }))),
       owner_rec: user.id,
       owner_name: user.name,

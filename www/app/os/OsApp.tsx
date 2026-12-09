@@ -17,6 +17,8 @@ import { PipelineView } from './pipeline';
 import { SchoolsView } from './schools';
 import { Dashboard } from './home';
 import { Icon } from './icons';
+import { ScorecardView } from './scorecard';
+import { AlertsSetup } from './alerts';
 import './studio.css';
 import {
   REASON_STAGES,
@@ -289,6 +291,7 @@ export default function OsApp() {
         {section === 'home' && <Dashboard data={data} crm={crm} cx={cx} nav={nav} go={go} />}
         {section === 'pipeline' && <PipelineView crm={crm} cx={cx} tab={sub} setTab={(t) => go('pipeline', t === 'board' ? undefined : t)} />}
         {section === 'insights' && <Insights data={data} go={go} />}
+        {section === 'scorecard' && <ScorecardView user={data.user} />}
         {section === 'today' && <Today data={data} go={go} />}
         {section === 'import' && <ImportView crm={crm} />}
         {section === 'connections' && <ConnectionsView crm={crm} />}
@@ -642,6 +645,7 @@ function ProfileSection({ data, onSaved, notify }: { data: OsData; onSaved: (u: 
         <div className="aos-eyebrow">What you can see</div>
         <div className="aos-chips">{data.user.perms.map((p) => <Pill key={p}>{p.replace('_', ' ')}</Pill>)}</div>
       </div>
+      <AlertsSetup user={data.user} notify={notify} />
       {data.user.role === 'Admin' && <FormerTeammates notify={notify} />}
       <p className="aos-muted aos-small">To install on a phone, open this page in Safari or Chrome and choose Add to Home Screen.</p>
       <button className="aos-btn aos-self-start" onClick={signOut}>Sign out</button>

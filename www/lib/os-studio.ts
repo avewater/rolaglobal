@@ -2,7 +2,7 @@ import 'server-only';
 import { NextRequest, NextResponse } from 'next/server';
 import { list, num, str, type AirtableRecord } from './os-airtable';
 import { getUser } from './os-session';
-import type { Candidate, CheckItem, Interview, LibraryItem, Note, OsEvent, OsUser, Perm, Story } from './os-roles';
+import type { Candidate, CheckItem, Interview, LibraryItem, Note, OsEvent, OsUser, Partner, Perm, Story } from './os-roles';
 
 export class Refuse extends Error {
   constructor(msg: string, public status = 400) {
@@ -67,6 +67,10 @@ export const readStory = (r: AirtableRecord): Story => ({
   due: str(r.fields.due),
   created_by: str(r.fields.created_by),
   created: r.createdTime,
+  video_link: str(r.fields.video_link),
+  video_review: (['Submitted', 'Changes requested', 'Approved'].includes(str(r.fields.video_review)) ? str(r.fields.video_review) : '') as Story['video_review'],
+  review_note: str(r.fields.review_note),
+  submitted_at: str(r.fields.submitted_at),
 });
 
 export const readNote = (r: AirtableRecord): Note => ({
@@ -124,6 +128,24 @@ export const readEvent = (r: AirtableRecord): OsEvent => ({
   owner_name: str(r.fields.owner_name),
   created_by: str(r.fields.created_by),
   created: r.createdTime,
+  partners: parseJson<string[]>(r.fields.partners, []).filter(isRec),
+  handoff: str(r.fields.handoff),
+  recap: str(r.fields.recap),
+  rsvp_log: parseJson<{ date: string; count: number }[]>(r.fields.rsvp_log, []),
+});
+
+export const readPartner = (r: AirtableRecord): Partner => ({
+  id: r.id,
+  name: str(r.fields.name),
+  campus: str(r.fields.campus),
+  contact_name: str(r.fields.contact_name),
+  contact_role: str(r.fields.contact_role),
+  email: str(r.fields.email),
+  phone: str(r.fields.phone),
+  instagram: str(r.fields.instagram),
+  how_we_work: str(r.fields.how_we_work),
+  notes: str(r.fields.notes),
+  created_by: str(r.fields.created_by),
 });
 
 export const readInterview = (r: AirtableRecord): Interview => ({
