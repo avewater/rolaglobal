@@ -130,6 +130,11 @@ export const GRADES = ['A', 'B', 'C'] as const;
 export const SOURCES = ['Online lead', 'Referral', 'Inbound form', 'LinkedIn', 'Event', 'Import', 'Other'] as const;
 export const HOST_TYPES = ['SAAC', 'Athletic department', 'Collective', 'Agency', 'Campus organization', 'Sports management program', 'Professional organization', 'Nonprofit', 'Other'] as const;
 export const OWNERS = ['Michael', 'Sid', 'Hussain'] as const;
+// People who have left the team. Their name never shows in the OS: their work reads as Michael's
+// until an admin moves it for good (Account › Former teammates).
+export const FORMER = ['Rein'] as const;
+export const isFormer = (n: string) => !!n && FORMER.some((f) => n.trim().toLowerCase() === f.toLowerCase() || n.trim().toLowerCase().startsWith(`${f.toLowerCase()} `));
+export const who = (n: string, full = true) => (isFormer(n) ? (full ? 'Michael Apan' : 'Michael') : n);
 export const LOG_TYPES = ['Email logged', 'LinkedIn logged', 'Call logged', 'Reply received'] as const;
 export const ACTIVITY_TYPES = ['Stage change', 'Comment', 'Email logged', 'LinkedIn logged', 'Call logged', 'Reply received', 'Note', 'Import'] as const;
 // Old 5-stage values, read only so nothing already in Airtable disappears from the board.

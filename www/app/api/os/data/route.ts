@@ -18,8 +18,7 @@ import {
   type OsData,
   type Report,
   type School,
-  type Tile,
-} from '@/lib/os-roles';
+  type Tile, isFormer } from '@/lib/os-roles';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -127,7 +126,7 @@ export async function GET(req: NextRequest) {
       name: str(r.fields.rep_name),
       canAccounts: isRole(r.fields.os_role) && effectivePerms(r.fields.os_role, list(r.fields.os_grant), list(r.fields.os_revoke), list(r.fields.os_team)).includes('accounts'),
     }))
-    .filter((m) => m.name)
+    .filter((m) => m.name && !isFormer(m.name))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const allowedAgents = new Set(ROLE_REPORT_AGENTS[user.role]);

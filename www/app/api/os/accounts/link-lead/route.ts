@@ -8,7 +8,7 @@ import { ownerFor } from '@/lib/os-roles';
 
 export const dynamic = 'force-dynamic';
 
-// Accounts Rein entered by hand have no lead behind them. The Pipeline needs one to track the step and outcome,
+// Accounts entered by hand have no lead behind them. The Pipeline needs one to track the step and outcome,
 // so the first time someone acts on such an account, this creates its lead from the account's details and links them.
 export async function POST(req: NextRequest) {
   const user = await getUser(req);

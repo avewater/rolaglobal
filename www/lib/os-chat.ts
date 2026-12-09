@@ -2,7 +2,7 @@ import 'server-only';
 import { Pool } from 'pg';
 import { OS_TABLES, list, listAll, str } from './os-airtable';
 import { Refuse } from './os-studio';
-import { effectivePerms, type ChatPerson, type Role } from './os-roles';
+import { effectivePerms, isFormer, type ChatPerson, type Role } from './os-roles';
 
 // Team chat lives in Postgres (DATABASE_URL): messages need to be fast and many, which Airtable is not.
 const g = globalThis as unknown as { rolaChatPool?: Pool; rolaChatReady?: Promise<void> };
@@ -89,7 +89,7 @@ export async function people(): Promise<ChatPerson[]> {
       const perms = effectivePerms(str(r.fields.os_role) as Role, list(r.fields.os_grant), list(r.fields.os_revoke), teams);
       return perms.includes('chat') ? { id: r.id, name: str(r.fields.rep_name), teams } : null;
     })
-    .filter((p): p is ChatPerson => !!p && !!p.name)
+    .filter((p): p is ChatPerson => !!p && !!p.name && !isFormer(p.name))
     .sort((a, b) => a.name.localeCompare(b.name));
   peopleCache = { at: Date.now(), people: out };
   return out;
