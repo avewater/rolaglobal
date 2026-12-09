@@ -36,8 +36,8 @@ export type Perm = (typeof PERMS)[number];
 export const ROLE_DEFAULTS: Record<Role, Perm[]> = {
   Admin: [...PERMS],
   Partner: ['today', 'accounts', 'pipeline', 'see_contact', 'edit_leads', 'athletes', 'workshops', 'partnerships', 'report', 'foundations', 'reports', 'tools', 'playbook', 'stories', 'library', 'interviews', 'events', 'chat', 'notes'],
-  // VA is the Outreach role (Rein): works the pipeline end to end, no revenue, no import.
-  // assign_tasks: Rein can assign account tasks to teammates (Michael, Nov 6).
+  // VA is the Outreach role: works the pipeline end to end, no revenue, no import.
+  // assign_tasks: the Outreach role can assign account tasks to teammates (Michael, Nov 6).
   VA: ['today', 'accounts', 'assign_tasks', 'pipeline', 'see_contact', 'edit_leads', 'workshops', 'reports', 'tools', 'playbook', 'library', 'chat', 'notes'],
   Facilitator: ['today', 'accounts', 'athletes', 'workshops', 'tools', 'playbook', 'events', 'chat', 'notes'],
 };
@@ -134,7 +134,7 @@ export const GRADES = ['A', 'B', 'C'] as const;
 // Source: how the lead reached us. Host type: what kind of organization they are with.
 export const SOURCES = ['Online lead', 'Referral', 'Inbound form', 'LinkedIn', 'Event', 'Import', 'Other'] as const;
 export const HOST_TYPES = ['SAAC', 'Athletic department', 'Collective', 'Agency', 'Campus organization', 'Sports management program', 'Professional organization', 'Nonprofit', 'Other'] as const;
-export const OWNERS = ['Michael', 'Sid', 'Ladi'] as const;
+export const OWNERS = ['Michael', 'Darby', 'Sid', 'Ladi'] as const;
 // Ladi's choice in Airtable's lead_owner list is still spelled "Hussain". Read it as Ladi, store it as Hussain.
 const STORED_OWNER: Record<string, string> = { Ladi: 'Hussain' };
 export const storeOwner = (o: string) => STORED_OWNER[o] ?? o;
@@ -154,7 +154,7 @@ export const LEGACY_STAGE: Record<string, LeadStage> = {
   'Meeting booked': 'Meeting Booked',
   'Partnership active': 'Closed Won',
 };
-// Who a signed-in person is in the owner list (Reps name "Rein ..." is owner "Rein").
+// Who a signed-in person is in the owner list (Reps name "Darby Copeland" is owner "Darby").
 export const ownerFor = (name: string) => OWNERS.find((o) => name.toLowerCase().startsWith(o.toLowerCase())) || '';
 export const SAMPLE_FLOOR = 10;
 
