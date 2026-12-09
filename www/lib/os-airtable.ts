@@ -21,6 +21,7 @@ export const OS_TABLES = {
   events: 'tblKkmLkPfU81CtCj',
   interviews: 'tblNF8xXMx4FEQLlO',
   partners: 'tblTV9qprXBCPLRpV',
+  invites: 'tblhLAe0o39MqZiRl',
 } as const;
 
 export type AirtableRecord = { id: string; createdTime: string; fields: Record<string, unknown> };

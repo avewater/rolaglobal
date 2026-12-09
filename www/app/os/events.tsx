@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './crm';
 import { Avatar, Empty, Inline } from './studio-ui';
+import { InviteList } from './invites';
 import { CAMPUS_PERMISSION, EVENT_STATUSES, EVENT_TYPES, type CheckItem, type OsEvent, type OsUser, type Partner } from '@/lib/os-roles';
 
 // Events: one place for every webinar, lunch-and-learn and workshop.
@@ -40,6 +41,7 @@ export function EventsView({ user, notify }: { user: OsUser; notify: (m: string)
   const [creating, setCreating] = useState(false);
   const [partners, setPartners] = useState<Partner[]>([]);
   const [directory, setDirectory] = useState(false);
+  const [invitesOpen, setInvitesOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -91,6 +93,9 @@ export function EventsView({ user, notify }: { user: OsUser; notify: (m: string)
           </button>
         </div>
         <span className="ev-head-actions">
+          <button className="aos-ghost" onClick={() => setInvitesOpen(true)}>
+            Athlete invites
+          </button>
           <button className="aos-ghost" onClick={() => setDirectory(true)}>
             Student orgs <span className="aos-muted">{partners.length}</span>
           </button>
@@ -128,6 +133,7 @@ export function EventsView({ user, notify }: { user: OsUser; notify: (m: string)
           }}
         />
       )}
+      {invitesOpen && <InviteList events={events ?? []} onClose={() => setInvitesOpen(false)} notify={notify} user={user} />}
       {directory && <PartnerDirectory partners={partners} events={events ?? []} setPartners={setPartners} onClose={() => setDirectory(false)} notify={notify} user={user} />}
       {current && (
         <Drawer

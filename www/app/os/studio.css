@@ -659,3 +659,12 @@
 .al-nudge { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: #f3efe4; border: 1px solid rgba(184, 150, 79, 0.4); font-size: 14px; font-family: var(--st-ui); }
 .al-nudge span { flex: 1; }
 @media (max-width: 1000px) { .hm-nudge-wrap { order: -1; } .hm-hello { order: -2; } }
+
+/* Athlete invites */
+.ev-inv { max-width: 760px; }
+.ev-inv-bar { flex-wrap: wrap; gap: 8px; }
+.ev-inv-bar select { width: auto; }
+.ev-inv-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+.aos-root .ev-inv-row .ev-dir-row { border-bottom: 0; }
+.ev-inv-ok { margin-left: 6px; font-weight: 500; }
+.ev-warn { color: var(--warn); margin: 0; }

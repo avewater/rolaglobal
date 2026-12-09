@@ -341,6 +341,13 @@ export type OsEvent = {
   partners: string[]; handoff: string; recap: string; rsvp_log: { date: string; count: number }[];
 };
 // Student orgs and campus partners, shared across events.
+export const INVITE_TYPES = ['College athlete', 'Pro athlete', 'Pro cheer or dance'] as const;
+// Opt-in sequence: To invite -> Invited (touches 1 to 3) -> RSVPed or Opted in. Declined and Do not invite stop all contact.
+export const INVITE_STATUSES = ['To invite', 'Invited', 'RSVPed', 'Opted in', 'Declined', 'Do not invite'] as const;
+export const INVITE_CHANNELS = ['LinkedIn', 'Instagram', 'Email', 'In person'] as const;
+export const INVITE_MAX_TOUCHES = 3;
+export const INVITE_SOURCES = ['LinkedIn', 'Lead', 'Referral', 'Event', 'Other'] as const;
+export type Invite = { id: string; name: string; athlete_type: string; sport: string; team_or_school: string; headline: string; email: string; phone: string; instagram: string; linkedin_url: string; contact_source_url: string; source: string; status: string; invited_to: string; notes: string; added_by: string; added_on: string; touches: number; last_touch: string; channel: string; rsvp_match: boolean };
 export type Partner = { id: string; name: string; campus: string; contact_name: string; contact_role: string; email: string; phone: string; instagram: string; how_we_work: string; notes: string; created_by: string };
 // Checklist template: due_offset is days relative to the event (negative = before).
 export const CHECKLIST_TEMPLATE: Record<string, Omit<CheckItem, 'id' | 'done'>[]> = {
