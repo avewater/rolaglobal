@@ -588,3 +588,4 @@
   .cv-refresh span { display: none; }
   .aos-nav-btn { padding: 7px 10px !important; }
 }
+.aos-root .pl-showall { border: 1px dashed var(--line2); background: #fff; border-radius: 10px; padding: 9px; font-size: 13px; font-weight: 600; color: var(--fg); }
