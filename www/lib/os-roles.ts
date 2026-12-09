@@ -164,7 +164,7 @@ export type Tile = { key: string; label: string; value: string; note?: string; g
 export type Profile = { title: string; email: string; phone: string; linkedin: string; instagram: string; x: string; tiktok: string; website: string };
 export const PROFILE_KEYS = ['title', 'email', 'phone', 'linkedin', 'instagram', 'x', 'tiktok', 'website'] as const;
 export const profileComplete = (p: Profile) => Boolean(p.title && p.email && p.phone);
-export type OsUser = { id: string; name: string; role: Role; perms: Perm[]; profile: Profile };
+export type OsUser = { id: string; name: string; role: Role; perms: Perm[]; profile: Profile; starterPasskey?: boolean };
 
 // Accounts: customer profiles. Everything else (tasks, notes, messages, updates) lives inside an account.
 // An Entry with a date is a task; without a date it is a note.

@@ -6,7 +6,7 @@ import { ConnectionsView } from './connections';
 import { OutreachView } from './outreach';
 import { TeamReport } from './team';
 import { AccountsView, DraftsView, DueForMe, TasksView, type Acx } from './accounts';
-import { ProfileForm } from './profile';
+import { PasskeyForm, ProfileForm, TeamPasskeys } from './profile';
 import { StoriesView } from './stories';
 import { NotesView } from './notes';
 import { LibraryView } from './library';
@@ -278,6 +278,11 @@ export default function OsApp() {
       <main className={`aos-main${WIDE.includes(section) ? ' aos-main-wide' : ''}`}>
         {section !== 'home' && <h1 className="aos-h1">{subAccount ? subAccount.name : current?.label}</h1>}
         {data.errors.length > 0 && <div className="aos-banner">Could not load: {data.errors.join(', ')}. The rest is current.</div>}
+        {data.user.starterPasskey && section !== 'profile' && (
+          <div className="aos-banner">
+            You are signed in with a starter passkey. <a href="#profile" onClick={(e) => { e.preventDefault(); go('profile'); }}>Set your own passkey</a>.
+          </div>
+        )}
 
         {section === 'queue' && (
           <div className="aos-stack-lg">
@@ -641,11 +646,13 @@ function ProfileSection({ data, onSaved, notify }: { data: OsData; onSaved: (u: 
         <div className="aos-muted">{[data.user.profile.title, data.user.role === 'VA' ? 'Outreach' : data.user.role].filter(Boolean).join(' · ')}</div>
       </div>
       <ProfileForm key={data.user.name + data.user.profile.title} user={data.user} onSaved={onSaved} notify={notify} />
+      <PasskeyForm starter={!!data.user.starterPasskey} onChanged={() => onSaved({ ...data.user, starterPasskey: false })} notify={notify} />
       <div className="aos-stack">
         <div className="aos-eyebrow">What you can see</div>
         <div className="aos-chips">{data.user.perms.map((p) => <Pill key={p}>{p.replace('_', ' ')}</Pill>)}</div>
       </div>
       <AlertsSetup user={data.user} notify={notify} />
+      {data.user.role === 'Admin' && <TeamPasskeys notify={notify} />}
       {data.user.role === 'Admin' && <FormerTeammates notify={notify} />}
       <p className="aos-muted aos-small">To install on a phone, open this page in Safari or Chrome and choose Add to Home Screen.</p>
       <button className="aos-btn aos-self-start" onClick={signOut}>Sign out</button>

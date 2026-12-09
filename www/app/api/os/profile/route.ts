@@ -1,11 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { OS_TABLES, updateRecord } from '@/lib/os-airtable';
+import { OS_TABLES, getRecord, updateRecord } from '@/lib/os-airtable';
+import { passkeyProblem, passkeyTaken } from '@/lib/os-passkey';
 import { getUser } from '@/lib/os-session';
 
 export const dynamic = 'force-dynamic';
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
-// Each person edits only their own profile. Role, passkey and access stay with Michael in Airtable.
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Change your own passkey. Needs the current one, so a borrowed, still-open session cannot lock someone out.
+async function changePasskey(repId: string, b: any) {
+  const current = typeof b.current === 'string' ? b.current.trim() : '';
+  const next = typeof b.next === 'string' ? b.next : '';
+  const row = await getRecord(OS_TABLES.reps, repId);
+  if (!row || !current || row.fields.os_passkey !== current) {
+    await pause(600);
+    return bad('Your current passkey is not right.');
+  }
+  const problem = passkeyProblem(next);
+  if (problem) return bad(problem);
+  if (next === current) return bad('Pick a passkey different from your current one.');
+  try {
+    if (await passkeyTaken(next, repId)) return bad('Pick a different passkey.');
+    await updateRecord(OS_TABLES.reps, repId, { os_passkey: next, passkey_starter: false });
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    console.error('passkey', e);
+    return bad('Could not save. Try again.', 500);
+  }
+}
+
+// Each person edits only their own profile and passkey. Role and access stay with Michael in Airtable.
 export async function POST(req: NextRequest) {
   const user = await getUser(req);
   if (!user) return bad('signed_out', 401);
@@ -15,6 +40,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return bad('Bad request.');
   }
+  if (b?.action === 'passkey') return changePasskey(user.id, b);
   const t = (v: unknown, max = 120) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
   const name = t(b.name);
   if (!name) return bad('Your name is required.');

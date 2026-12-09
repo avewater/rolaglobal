@@ -19,6 +19,7 @@ export async function getUser(req: NextRequest): Promise<OsUser | null> {
     role,
     perms: effectivePerms(role, list(row.fields.os_grant), list(row.fields.os_revoke), list(row.fields.os_team)),
     profile: Object.fromEntries(PROFILE_KEYS.map((k) => [k, str(row.fields[`profile_${k}`])])) as Profile,
+    starterPasskey: row.fields.passkey_starter === true,
   };
 }
 
