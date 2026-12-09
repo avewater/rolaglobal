@@ -76,37 +76,45 @@ export function effectivePerms(role: Role, grant: string[] = [], revoke: string[
 }
 
 export type SectionKey =
+  | 'home' | 'insights'
   | 'queue' | 'tasks' | 'accounts' | 'drafts' | 'pipeline'
   | 'today' | 'schools' | 'reports' | 'decisions' | 'agents' | 'import' | 'profile' | 'connections' | 'outreach' | 'team'
-  | 'chat' | 'notes' | 'stories' | 'interviews' | 'library' | 'events';
-export type SectionGroup = 'Work' | 'Studio' | 'Overview' | 'Intelligence' | 'Settings';
-export const SECTIONS: { key: SectionKey; label: string; perm: Perm | null; group: SectionGroup }[] = [
-  { key: 'queue', label: 'My Queue', perm: 'accounts', group: 'Work' },
-  { key: 'chat', label: 'Messages', perm: 'chat', group: 'Work' },
-  { key: 'notes', label: 'Notes', perm: 'notes', group: 'Work' },
-  { key: 'events', label: 'Events', perm: 'events', group: 'Work' },
-  { key: 'tasks', label: 'Tasks', perm: 'accounts', group: 'Work' },
-  { key: 'accounts', label: 'Accounts', perm: 'accounts', group: 'Work' },
-  { key: 'drafts', label: 'Drafts', perm: 'accounts', group: 'Work' },
-  { key: 'pipeline', label: 'Leads', perm: 'pipeline', group: 'Work' },
-  { key: 'outreach', label: 'LinkedIn outreach', perm: 'edit_leads', group: 'Work' },
-  { key: 'connections', label: 'Connections', perm: 'edit_leads', group: 'Work' },
-  { key: 'stories', label: 'Story board', perm: 'stories', group: 'Studio' },
-  { key: 'interviews', label: 'Interviews', perm: 'interviews', group: 'Studio' },
-  { key: 'library', label: 'Library', perm: 'library', group: 'Studio' },
-  { key: 'today', label: 'Dashboard', perm: 'today', group: 'Overview' },
-  { key: 'schools', label: 'Schools', perm: 'pipeline', group: 'Overview' },
-  { key: 'team', label: 'Team report', perm: 'manage_team', group: 'Intelligence' },
-  { key: 'reports', label: 'Reports', perm: 'reports', group: 'Intelligence' },
-  { key: 'decisions', label: 'Decisions', perm: 'decisions', group: 'Intelligence' },
-  { key: 'agents', label: 'Agents', perm: 'agents', group: 'Intelligence' },
-  { key: 'import', label: 'Import leads', perm: 'import_leads', group: 'Settings' },
-  { key: 'profile', label: 'My profile', perm: null, group: 'Settings' },
+  | 'stories' | 'notes' | 'library' | 'events' | 'interviews' | 'chat';
+
+export type SectionGroup = 'Main' | 'Studio' | 'Hidden';
+
+// The menu. Kept short on purpose so one training call covers it: a Canvas-style home screen,
+// then only the tools this person uses. Older screens stay reachable by link (nav: false) so nothing breaks.
+export const SECTIONS: { key: SectionKey; label: string; perm: Perm | null; group: SectionGroup; icon: string }[] = [
+  { key: 'home', label: 'Dashboard', perm: null, group: 'Main', icon: 'home' },
+  { key: 'pipeline', label: 'Pipeline', perm: 'pipeline', group: 'Main', icon: 'pipeline' },
+  { key: 'schools', label: 'Schools', perm: 'pipeline', group: 'Main', icon: 'school' },
+  { key: 'events', label: 'Events', perm: 'events', group: 'Main', icon: 'calendar' },
+  { key: 'stories', label: 'Story board', perm: 'stories', group: 'Studio', icon: 'board' },
+  { key: 'interviews', label: 'Interviews', perm: 'interviews', group: 'Studio', icon: 'mic' },
+  { key: 'library', label: 'Library', perm: 'library', group: 'Studio', icon: 'book' },
+  { key: 'notes', label: 'Notes', perm: 'notes', group: 'Main', icon: 'note' },
+  { key: 'insights', label: 'Insights', perm: 'reports', group: 'Main', icon: 'chart' },
+  { key: 'chat', label: 'Messages', perm: 'chat', group: 'Hidden', icon: 'chat' },
+  { key: 'profile', label: 'Account', perm: null, group: 'Hidden', icon: 'user' },
+  { key: 'accounts', label: 'Accounts', perm: 'accounts', group: 'Hidden', icon: '' },
+  { key: 'tasks', label: 'Tasks', perm: 'accounts', group: 'Hidden', icon: '' },
+  { key: 'drafts', label: 'Drafts', perm: 'accounts', group: 'Hidden', icon: '' },
+  { key: 'queue', label: 'My Queue', perm: 'accounts', group: 'Hidden', icon: '' },
+  { key: 'outreach', label: 'LinkedIn outreach', perm: 'edit_leads', group: 'Hidden', icon: '' },
+  { key: 'connections', label: 'Connections', perm: 'edit_leads', group: 'Hidden', icon: '' },
+  { key: 'import', label: 'Import leads', perm: 'import_leads', group: 'Hidden', icon: '' },
+  { key: 'today', label: 'Overview', perm: 'today', group: 'Hidden', icon: '' },
+  { key: 'team', label: 'Team report', perm: 'manage_team', group: 'Hidden', icon: '' },
+  { key: 'reports', label: 'Reports', perm: 'reports', group: 'Hidden', icon: '' },
+  { key: 'decisions', label: 'Decisions', perm: 'decisions', group: 'Hidden', icon: '' },
+  { key: 'agents', label: 'Agents', perm: 'agents', group: 'Hidden', icon: '' },
 ];
 
 export function sectionsFor(perms: Perm[]) {
   return SECTIONS.filter((s) => s.perm === null || perms.includes(s.perm));
 }
+export const navFor = (perms: Perm[]) => sectionsFor(perms).filter((s) => s.group !== 'Hidden');
 
 // The 12-stage outreach pipeline.
 export const LEAD_STAGES = ['New', 'Researched', 'Draft Ready', 'Approved', 'Touch 1', 'Touch 2', 'Touch 3', 'Replied', 'Meeting Booked', 'Closed Won', 'Closed Lost', 'Do Not Contact'] as const;

@@ -13,11 +13,16 @@ import { LibraryView } from './library';
 import { EventsView } from './events';
 import { InterviewsView } from './interviews';
 import { ChatView } from './chat';
+import { PipelineView } from './pipeline';
+import { SchoolsView } from './schools';
+import { Dashboard } from './home';
+import { Icon } from './icons';
 import './studio.css';
 import {
   REASON_STAGES,
   SAMPLE_FLOOR,
   isOpenStage,
+  navFor,
   sectionsFor,
   type Account,
   type Contact,
@@ -29,13 +34,13 @@ import {
 } from '@/lib/os-roles';
 
 type Phase = 'loading' | 'signed_out' | 'ready' | 'error';
-const WIDE: SectionKey[] = ['stories', 'notes', 'chat', 'interviews'];
+const WIDE: SectionKey[] = ['home', 'pipeline', 'schools', 'stories', 'notes', 'chat', 'interviews'];
 
 export default function OsApp() {
   const [phase, setPhase] = useState<Phase>('loading');
   const [data, setData] = useState<OsData | null>(null);
   const [error, setError] = useState('');
-  const [section, setSection] = useState<SectionKey>('queue');
+  const [section, setSection] = useState<SectionKey>('home');
   const [sub, setSub] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [leads, setLeads] = useState<Contact[]>([]);
@@ -75,6 +80,28 @@ export default function OsApp() {
   }, [load]);
 
   const sections = useMemo(() => (data ? sectionsFor(data.user.perms) : []), [data]);
+  const nav = useMemo(() => (data ? navFor(data.user.perms) : []), [data]);
+
+  // Unread messages for the badge in the top bar, like the Canvas Inbox.
+  const [unread, setUnread] = useState(0);
+  const canChat = !!data?.user.perms.includes('chat');
+  useEffect(() => {
+    if (!canChat) return;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const r = await fetch('/api/os/chat', { cache: 'no-store' });
+        const j = await r.json();
+        if (!stop && j.configured) setUnread((j.channels ?? []).reduce((n: number, c: { unread: number }) => n + c.unread, 0));
+      } catch {}
+    };
+    tick();
+    const id = setInterval(tick, 30_000);
+    return () => {
+      stop = true;
+      clearInterval(id);
+    };
+  }, [canChat, section]);
 
   // The current screen lives in the URL hash (#accounts/rec...), so back, refresh and shared links work.
   useEffect(() => {
@@ -82,7 +109,7 @@ export default function OsApp() {
       const [h, rest] = window.location.hash.slice(1).split('/') as [SectionKey, string?];
       if (sections.some((s) => s.key === h)) {
         setSection(h);
-        setSub(rest && /^rec[A-Za-z0-9]{14}$/.test(rest) ? rest : '');
+        setSub(rest && /^(rec[A-Za-z0-9]{14}|[a-z]{2,12})$/.test(rest) ? rest : '');
       } else if (sections.length) {
         setSection(sections[0].key);
         setSub('');
@@ -202,19 +229,47 @@ export default function OsApp() {
   const subAccount = section === 'accounts' && sub ? accounts.find((a) => a.id === sub) : undefined;
 
   return (
-    <div className="aos-app">
+    <div className="aos-app cv-app">
+      <nav className="cv-rail" aria-label="Main">
+        <a className="cv-logo" href="#home" aria-label="ROLA OS home">R</a>
+        {nav.map((s) => (
+          <button key={s.key} className="cv-rail-item" aria-current={s.key === section ? 'page' : undefined} onClick={() => go(s.key)}>
+            <Icon name={s.icon} size={24} />
+            <span>{s.label}</span>
+          </button>
+        ))}
+        {canChat && (
+          <button className="cv-rail-item" aria-current={section === 'chat' ? 'page' : undefined} onClick={() => go('chat')}>
+            <span className="cv-badge-wrap">
+              <Icon name="chat" size={24} />
+              {unread > 0 && <span className="cv-badge">{unread > 99 ? '99+' : unread}</span>}
+            </span>
+            <span>Messages</span>
+          </button>
+        )}
+        <button className="cv-rail-item cv-rail-me" aria-current={section === 'profile' ? 'page' : undefined} onClick={() => go('profile')}>
+          <span className="cv-me">{data.user.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
+          <span>Account</span>
+        </button>
+      </nav>
       <header className="aos-appbar">
         <div className="aos-appbar-in">
-          <a className="aos-brand" href="#queue">ROLA <span>OS</span></a>
-          <NavMenu sections={sections} current={section} go={go} />
+          <a className="aos-brand" href="#home">ROLA <span>OS</span></a>
+          <NavMenu sections={[...nav, ...(canChat ? sections.filter((x) => x.key === 'chat') : []), ...sections.filter((x) => x.key === 'profile')]} current={section} go={go} />
           <div className="aos-appbar-right">
+            {canChat && (
+              <button className="cv-top-chat" onClick={() => go('chat')} aria-label={`Messages${unread ? `, ${unread} unread` : ''}`}>
+                <Icon name="chat" size={20} />
+                {unread > 0 && <span className="cv-badge">{unread > 99 ? '99+' : unread}</span>}
+              </button>
+            )}
             <button className="aos-ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Refreshing' : 'Refresh'}</button>
           </div>
         </div>
       </header>
 
       <main className={`aos-main${WIDE.includes(section) ? ' aos-main-wide' : ''}`}>
-        <h1 className="aos-h1">{subAccount ? subAccount.name : current?.label}</h1>
+        {section !== 'home' && <h1 className="aos-h1">{subAccount ? subAccount.name : current?.label}</h1>}
         {data.errors.length > 0 && <div className="aos-banner">Could not load: {data.errors.join(', ')}. The rest is current.</div>}
 
         {section === 'queue' && (
@@ -226,13 +281,15 @@ export default function OsApp() {
         {section === 'tasks' && <TasksView cx={cx} />}
         {section === 'accounts' && <AccountsView cx={cx} sub={sub} prefill={prefill} clearPrefill={() => setPrefill(null)} />}
         {section === 'drafts' && <DraftsView cx={cx} />}
-        {section === 'pipeline' && <Pipeline crm={crm} />}
+        {section === 'home' && <Dashboard data={data} crm={crm} cx={cx} nav={nav} go={go} />}
+        {section === 'pipeline' && <PipelineView crm={crm} cx={cx} tab={sub} setTab={(t) => go('pipeline', t === 'board' ? undefined : t)} />}
+        {section === 'insights' && <Insights data={data} go={go} />}
         {section === 'today' && <Today data={data} go={go} />}
         {section === 'import' && <ImportView crm={crm} />}
         {section === 'connections' && <ConnectionsView crm={crm} />}
         {section === 'outreach' && <OutreachView cx={cx} convert={crm.convert} />}
         {section === 'team' && <TeamReport go={go} />}
-        {section === 'schools' && <Schools data={data} />}
+        {section === 'schools' && (canAccounts ? <SchoolsView crm={crm} cx={cx} schools={data.schools ?? []} /> : <Schools data={data} />)}
         {section === 'reports' && <Reports data={data} />}
         {section === 'decisions' && <Decisions data={data} />}
         {section === 'agents' && <Agents data={data} />}
@@ -278,7 +335,7 @@ function NavMenu({ sections, current, go }: { sections: ReturnType<typeof sectio
       document.removeEventListener('keydown', esc);
     };
   }, [open]);
-  const groups = ['Work', 'Studio', 'Overview', 'Intelligence', 'Settings'] as const;
+  const groups = ['Main', 'Studio', 'Hidden'] as const;
   const label = sections.find((s) => s.key === current)?.label || 'Menu';
   return (
     <div className="aos-nav" ref={ref}>
@@ -294,7 +351,7 @@ function NavMenu({ sections, current, go }: { sections: ReturnType<typeof sectio
             if (!list.length) return null;
             return (
               <div key={g} className="aos-nav-group" role="group" aria-label={g}>
-                <div className="aos-eyebrow">{g}</div>
+                {g === 'Studio' && <div className="aos-eyebrow">{g}</div>}
                 {list.map((s) => (
                   <button
                     key={s.key}
@@ -388,6 +445,35 @@ function Today({ data, go }: { data: OsData; go: (k: SectionKey) => void }) {
           ))}
         </section>
       )}
+    </div>
+  );
+}
+
+// Insights: the numbers and the intelligence layer in one place, as tabs.
+function Insights({ data, go }: { data: OsData; go: (k: SectionKey) => void }) {
+  const p = data.user.perms;
+  const tabs = [
+    { k: 'overview', label: 'Overview', ok: p.includes('today') },
+    { k: 'team', label: 'Team', ok: p.includes('manage_team') },
+    { k: 'reports', label: 'Reports', ok: p.includes('reports') },
+    { k: 'decisions', label: 'Decisions', ok: p.includes('decisions') },
+    { k: 'agents', label: 'Agents', ok: p.includes('agents') },
+  ].filter((t) => t.ok);
+  const [tab, setTab] = useState(tabs[0]?.k ?? 'reports');
+  return (
+    <div className="aos-stack-lg">
+      <div className="lb-tabs" role="tablist">
+        {tabs.map((t) => (
+          <button key={t.k} role="tab" aria-selected={tab === t.k} onClick={() => setTab(t.k)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tab === 'overview' && <Today data={data} go={go} />}
+      {tab === 'team' && <TeamReport go={go} />}
+      {tab === 'reports' && <Reports data={data} />}
+      {tab === 'decisions' && <Decisions data={data} />}
+      {tab === 'agents' && <Agents data={data} />}
     </div>
   );
 }

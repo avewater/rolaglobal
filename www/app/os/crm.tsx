@@ -480,7 +480,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 
 /* ---------------- New lead ---------------- */
 
-function NewLead({ crm, onClose }: { crm: Crm; onClose: () => void }) {
+export function NewLead({ crm, onClose }: { crm: Crm; onClose: () => void }) {
   const me = ownerFor(crm.user.name);
   const [f, setF] = useState({ name: '', organization: '', title: '', email: '', grade: '', source: '', host_type: '', warm_path: '', owner: me || 'Michael', next_action: 'Research lead', next_action_due: todayET() });
   const [busy, setBusy] = useState(false);
@@ -512,7 +512,6 @@ function NewLead({ crm, onClose }: { crm: Crm; onClose: () => void }) {
           <Sel label="Owner" value={f.owner} onChange={set('owner')} opts={OWNERS} />
           <Sel label="Grade" value={f.grade} onChange={set('grade')} opts={GRADES} blank />
           <Sel label="Source" value={f.source} onChange={set('source')} opts={SOURCES} blank />
-          <Sel label="Host type" value={f.host_type} onChange={set('host_type')} opts={HOST_TYPES} blank />
           <Sel label="Host type" value={f.host_type} onChange={set('host_type')} opts={HOST_TYPES} blank />
           <label className="aos-field"><span>{f.source === 'Referral' ? 'Referred by' : 'Warm path'}</span><input className="aos-input" value={f.warm_path} onChange={set('warm_path')} placeholder={f.source === 'Referral' ? 'Who referred them' : 'Who can introduce us'} /></label>
           <label className="aos-field"><span>Next action</span><input className="aos-input" value={f.next_action} onChange={set('next_action')} required /></label>
