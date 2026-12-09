@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { OS_TABLES, formulaString, getRecord, listAll, updateRecord } from '@/lib/os-airtable';
 import { logActivity, readActivity, readLead, todayET } from '@/lib/os-leads';
 import { can, getUser } from '@/lib/os-session';
-import { DISPOSITION_REASONS, GRADES, LEAD_STAGES, OWNERS, REASON_STAGES, SOURCES, HOST_TYPES, LANES, REL_STRENGTHS, isOpenStage } from '@/lib/os-roles';
+import { DISPOSITION_REASONS, GRADES, LEAD_STAGES, OWNERS, REASON_STAGES, SOURCES, HOST_TYPES, LANES, REL_STRENGTHS, isOpenStage, storeOwner } from '@/lib/os-roles';
 
 export const dynamic = 'force-dynamic';
 
@@ -126,6 +126,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       };
       if (!sel('grade', 'grade', GRADES) || !sel('owner', 'lead_owner', OWNERS) || !sel('source', 'lead_source', SOURCES) || !sel('host_type', 'host_type', HOST_TYPES) || !sel('lane', 'lane', LANES) || !sel('rel_strength', 'rel_strength', REL_STRENGTHS))
         return bad('One of the choices is not on the list.');
+      if (typeof out.lead_owner === 'string') out.lead_owner = storeOwner(out.lead_owner);
       if (can(user, 'see_contact')) {
         if ('email' in inF) {
           const e = String(inF.email || '').trim();

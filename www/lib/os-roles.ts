@@ -129,7 +129,11 @@ export const GRADES = ['A', 'B', 'C'] as const;
 // Source: how the lead reached us. Host type: what kind of organization they are with.
 export const SOURCES = ['Online lead', 'Referral', 'Inbound form', 'LinkedIn', 'Event', 'Import', 'Other'] as const;
 export const HOST_TYPES = ['SAAC', 'Athletic department', 'Collective', 'Agency', 'Campus organization', 'Sports management program', 'Professional organization', 'Nonprofit', 'Other'] as const;
-export const OWNERS = ['Michael', 'Sid', 'Hussain'] as const;
+export const OWNERS = ['Michael', 'Sid', 'Ladi'] as const;
+// Ladi's choice in Airtable's lead_owner list is still spelled "Hussain". Read it as Ladi, store it as Hussain.
+const STORED_OWNER: Record<string, string> = { Ladi: 'Hussain' };
+export const storeOwner = (o: string) => STORED_OWNER[o] ?? o;
+export const readOwner = (o: string) => (o === 'Hussain' || o === 'Husain' ? 'Ladi' : o);
 // People who have left the team. Their name never shows in the OS: their work reads as Michael's
 // until an admin moves it for good (Account › Former teammates).
 export const FORMER = ['Rein'] as const;

@@ -4,7 +4,7 @@ import { readAccount, readItem, ITEM_READ } from '@/lib/os-accounts';
 import { readLead, todayET } from '@/lib/os-leads';
 import { listAll } from '@/lib/os-airtable';
 import { can, getUser } from '@/lib/os-session';
-import { ownerFor } from '@/lib/os-roles';
+import { ownerFor, storeOwner } from '@/lib/os-roles';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
       ...(seeContact ? { email: acc.email || undefined, phone: acc.phone || undefined } : {}),
       pipeline_stage: stage,
       stage_changed_at: todayET(),
-      lead_owner: owner || undefined,
+      lead_owner: owner ? storeOwner(owner) : undefined,
       lead_source: 'LinkedIn',
       next_action: sent ? `LinkedIn touch ${sent + 1}` : touches.length ? 'Approve messages' : 'Send first message',
       next_action_due: todayET(),
