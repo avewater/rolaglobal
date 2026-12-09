@@ -101,13 +101,45 @@ export function PasskeyForm({ starter, onChanged, notify }: { starter: boolean; 
 
 /* ---------------- Team sign-in (admin) ---------------- */
 
-type Member = { id: string; name: string; title: string; role: string; active: boolean; hasPasskey: boolean; starter: boolean };
+type Member = { id: string; name: string; title: string; role: string; active: boolean; hasPasskey: boolean; starter: boolean; teams: string[] };
+const NEW_ROLES = ['Facilitator', 'VA', 'Partner'] as const;
+const NEW_TEAMS = ['Outreach', 'Video Reporting', 'Events'] as const;
 
 // Admin: issue a starter passkey. It is shown once here; give it to the person directly, never by chat or email.
 export function TeamPasskeys({ notify }: { notify: (m: string) => void }) {
   const [team, setTeam] = useState<Member[] | null>(null);
   const [busy, setBusy] = useState('');
   const [issued, setIssued] = useState<{ name: string; passkey: string } | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [nf, setNf] = useState<{ name: string; title: string; role: string; teams: string[] }>({ name: '', title: '', role: 'Facilitator', teams: [] });
+  const create = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy('new');
+    try {
+      const r = await api<{ id: string; name: string }>('/api/os/admin/passkeys', { action: 'create', ...nf });
+      const p = await api<{ name: string; passkey: string }>('/api/os/admin/passkeys', { rep: r.id });
+      setIssued(p);
+      setAdding(false);
+      setNf({ name: '', title: '', role: 'Facilitator', teams: [] });
+      notify(`${r.name} added. They show in Messages, the Scorecard and task lists now.`);
+      load();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not add them.');
+    } finally {
+      setBusy('');
+    }
+  };
+  const activate = async (m: Member) => {
+    setBusy(m.id);
+    try {
+      await api('/api/os/admin/passkeys', { action: 'activate', rep: m.id });
+      load();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not switch them on.');
+    } finally {
+      setBusy('');
+    }
+  };
   const load = () => api<{ team: Member[] }>('/api/os/admin/passkeys').then((r) => setTeam(r.team)).catch(() => setTeam([]));
   useEffect(() => {
     load();
@@ -126,11 +158,32 @@ export function TeamPasskeys({ notify }: { notify: (m: string) => void }) {
     }
   };
   if (!team) return null;
-  const status = (m: Member) => (!m.hasPasskey ? 'No passkey yet' : !m.active ? 'Switched off' : m.starter ? 'Starter passkey, not changed yet' : 'Set their own');
+  const status = (m: Member) => (!m.active && !m.hasPasskey ? 'Not switched on: hidden from Messages and Scorecard' : !m.active ? 'Switched off' : !m.hasPasskey ? 'On the team, no passkey yet' : m.starter ? 'Starter passkey, not changed yet' : 'Set their own');
   return (
     <div className="aos-stack">
       <div className="aos-eyebrow">Team sign-in</div>
-      <p className="aos-small aos-muted">Add new people in Airtable (Reps: name and role). Then press Starter passkey here. It switches them on and shows the passkey once.</p>
+      <p className="aos-small aos-muted">Add teammates here. They are switched on right away, so they appear in Messages, the Scorecard and task lists before they sign in, and you get their starter passkey to hand over.</p>
+      {!adding ? (
+        <button className="aos-btn aos-btn-sm aos-self-start" onClick={() => setAdding(true)}>Add teammate</button>
+      ) : (
+        <form className="aos-panel aos-stack" onSubmit={create}>
+          <div className="aos-grid2">
+            <label className="aos-field"><span>Full name</span><input className="aos-input" value={nf.name} onChange={(e) => setNf({ ...nf, name: e.target.value })} required maxLength={120} /></label>
+            <label className="aos-field"><span>Title</span><input className="aos-input" value={nf.title} placeholder="e.g. CRM & Outreach" onChange={(e) => setNf({ ...nf, title: e.target.value })} maxLength={120} /></label>
+            <label className="aos-field"><span>Role</span>
+              <select className="aos-input" value={nf.role} onChange={(e) => setNf({ ...nf, role: e.target.value })}>{NEW_ROLES.map((r) => <option key={r} value={r}>{r === 'VA' ? 'Outreach (VA)' : r}</option>)}</select></label>
+            <fieldset className="aos-field"><span>Teams</span>
+              <div className="aos-chips">{NEW_TEAMS.map((t) => (
+                <label key={t} className="aos-small"><input type="checkbox" checked={nf.teams.includes(t)} onChange={(e) => setNf({ ...nf, teams: e.target.checked ? [...nf.teams, t] : nf.teams.filter((x) => x !== t) })} /> {t}</label>
+              ))}</div></fieldset>
+          </div>
+          <p className="aos-small aos-muted">Interns: role Facilitator plus their team. A team limits them to that team's sections.</p>
+          <div className="aos-row">
+            <button className="aos-btn aos-btn-sm" disabled={!!busy || !nf.name.trim()}>{busy === 'new' ? 'Adding' : 'Add and issue passkey'}</button>
+            <button type="button" className="aos-ghost" onClick={() => setAdding(false)}>Cancel</button>
+          </div>
+        </form>
+      )}
       {issued && (
         <div className="aos-panel aos-stack">
           <span className="aos-small">Starter passkey for {issued.name}. Give it to them directly, not by chat or email. It is not shown again.</span>
@@ -148,9 +201,15 @@ export function TeamPasskeys({ notify }: { notify: (m: string) => void }) {
             {team.map((m) => (
               <tr key={m.id}>
                 <td className="aos-row-title">{m.name}{m.title && <span className="aos-muted aos-small"> · {m.title}</span>}</td>
-                <td>{m.role === 'VA' ? 'Outreach' : m.role || <span className="aos-muted">None</span>}</td>
+                <td>{m.role === 'VA' ? 'Outreach' : m.role || <span className="aos-muted">None</span>}{m.teams.length > 0 && <span className="aos-muted aos-small"> · {m.teams.join(', ')}</span>}</td>
                 <td className={m.hasPasskey && m.active && !m.starter ? '' : 'aos-muted'}>{status(m)}</td>
-                <td><button className="aos-btn aos-btn-sm" disabled={!!busy || !m.role} onClick={() => issue(m)}>{busy === m.id ? 'Issuing' : m.hasPasskey ? 'Reset' : 'Starter passkey'}</button></td>
+                <td>
+                  {!m.active && !m.hasPasskey ? (
+                    <button className="aos-ghost" disabled={!!busy} onClick={() => activate(m)}>{busy === m.id ? 'Switching on' : 'Switch on'}</button>
+                  ) : (
+                    <button className="aos-btn aos-btn-sm" disabled={!!busy || !m.role} onClick={() => issue(m)}>{busy === m.id ? 'Issuing' : m.hasPasskey ? 'Reset' : 'Starter passkey'}</button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
