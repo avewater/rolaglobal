@@ -42,7 +42,9 @@ export const ROLE_DEFAULTS: Record<Role, Perm[]> = {
   Facilitator: ['today', 'accounts', 'athletes', 'workshops', 'tools', 'playbook', 'events', 'chat', 'notes'],
 };
 
-// Intern teams (Reps.os_team). A team adds its sections on top of the role.
+// Intern teams (Reps.os_team). Anyone on a team (other than an Admin) gets ONLY their team's sections plus
+// anything in os_grant: the role's defaults do not apply, so interns never see the CRM unless given access.
+// To give an intern CRM access, add the Outreach team (or grant pipeline / see_contact).
 export const TEAMS = ['Outreach', 'Video Reporting', 'Events'] as const;
 export type Team = (typeof TEAMS)[number];
 export const TEAM_PERMS: Record<Team, Perm[]> = {
@@ -66,7 +68,8 @@ export function isRole(v: unknown): v is Role {
 
 export function effectivePerms(role: Role, grant: string[] = [], revoke: string[] = [], teams: string[] = []): Perm[] {
   if (role === 'Admin') return [...PERMS];
-  const set = new Set<string>([...ROLE_DEFAULTS[role], ...grant]);
+  const onTeam = teams.some((t) => (TEAMS as readonly string[]).includes(t));
+  const set = new Set<string>([...(onTeam ? [] : ROLE_DEFAULTS[role]), ...grant]);
   for (const t of teams) if ((TEAMS as readonly string[]).includes(t)) TEAM_PERMS[t as Team].forEach((p) => set.add(p));
   for (const r of revoke) set.delete(r);
   return PERMS.filter((p) => set.has(p));
@@ -78,7 +81,7 @@ export type SectionKey =
   | 'chat' | 'notes' | 'stories' | 'interviews' | 'library' | 'events';
 export type SectionGroup = 'Work' | 'Studio' | 'Overview' | 'Intelligence' | 'Settings';
 export const SECTIONS: { key: SectionKey; label: string; perm: Perm | null; group: SectionGroup }[] = [
-  { key: 'queue', label: 'My Queue', perm: null, group: 'Work' },
+  { key: 'queue', label: 'My Queue', perm: 'accounts', group: 'Work' },
   { key: 'chat', label: 'Messages', perm: 'chat', group: 'Work' },
   { key: 'notes', label: 'Notes', perm: 'notes', group: 'Work' },
   { key: 'events', label: 'Events', perm: 'events', group: 'Work' },
