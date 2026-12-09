@@ -1,4 +1,5 @@
-import type { NextRequest } from 'next/server';
+import { after, type NextRequest } from 'next/server';
+import { chatAlert } from '@/lib/os-notify';
 import { chatConfigured, db, findMentions, people, ready } from '@/lib/os-chat';
 import { Refuse, STYLE, askJson, clip, route } from '@/lib/os-studio';
 import type { ChatChannel, ChatMessage, OsUser } from '@/lib/os-roles';
@@ -115,6 +116,8 @@ export const POST = route('chat', async (user, req: NextRequest) => {
       `INSERT INTO chat_reads (channel_id, user_rec, last_read) VALUES ($1, $2, $3) ON CONFLICT (channel_id, user_rec) DO UPDATE SET last_read = GREATEST(chat_reads.last_read, $3)`,
       [ch.id, user.id, rows[0].id],
     );
+    // Phone and email alerts go out after the reply, so sending never waits on them.
+    after(() => chatAlert({ author: { id: user.id, name: user.name }, channel: { id: ch.id, name: ch.name, kind: ch.kind, members: ch.members }, body, mentions }));
     return { message: toMsg(rows[0]) };
   }
 

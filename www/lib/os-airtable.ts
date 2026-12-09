@@ -20,6 +20,7 @@ export const OS_TABLES = {
   library: 'tblh5dnWB1AoKgTyt',
   events: 'tblKkmLkPfU81CtCj',
   interviews: 'tblNF8xXMx4FEQLlO',
+  partners: 'tblTV9qprXBCPLRpV',
 } as const;
 
 export type AirtableRecord = { id: string; createdTime: string; fields: Record<string, unknown> };

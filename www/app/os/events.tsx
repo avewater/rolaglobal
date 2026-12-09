@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './crm';
 import { Avatar, Empty, Inline } from './studio-ui';
-import { CAMPUS_PERMISSION, EVENT_STATUSES, EVENT_TYPES, type CheckItem, type OsEvent, type OsUser } from '@/lib/os-roles';
+import { CAMPUS_PERMISSION, EVENT_STATUSES, EVENT_TYPES, type CheckItem, type OsEvent, type OsUser, type Partner } from '@/lib/os-roles';
 
 // Events: one place for every webinar, lunch-and-learn and workshop.
 // Built around what planners praise most in event software: easy to use, everything in one spot,
@@ -38,12 +38,15 @@ export function EventsView({ user, notify }: { user: OsUser; notify: (m: string)
   const [open, setOpen] = useState<string | null>(null);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
   const [creating, setCreating] = useState(false);
+  const [partners, setPartners] = useState<Partner[]>([]);
+  const [directory, setDirectory] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const j = await api<{ events: OsEvent[]; rsvps: Rsvps }>('/api/os/events');
+      const j = await api<{ events: OsEvent[]; rsvps: Rsvps; partners?: Partner[] }>('/api/os/events');
       setEvents(j.events);
       setRsvps(j.rsvps);
+      setPartners(j.partners ?? []);
     } catch (e) {
       notify(e instanceof Error ? e.message : 'Could not load events.');
       setEvents([]);
@@ -87,9 +90,14 @@ export function EventsView({ user, notify }: { user: OsUser; notify: (m: string)
             Past <span>{past.length}</span>
           </button>
         </div>
-        <button className="aos-btn st-btn-sm" onClick={() => setCreating(true)}>
-          New event
-        </button>
+        <span className="ev-head-actions">
+          <button className="aos-ghost" onClick={() => setDirectory(true)}>
+            Student orgs <span className="aos-muted">{partners.length}</span>
+          </button>
+          <button className="aos-btn st-btn-sm" onClick={() => setCreating(true)}>
+            New event
+          </button>
+        </span>
       </div>
 
       {events === null ? (
@@ -120,9 +128,12 @@ export function EventsView({ user, notify }: { user: OsUser; notify: (m: string)
           }}
         />
       )}
+      {directory && <PartnerDirectory partners={partners} events={events ?? []} setPartners={setPartners} onClose={() => setDirectory(false)} notify={notify} user={user} />}
       {current && (
         <Drawer
           key={current.id}
+          partners={partners}
+          setPartners={setPartners}
           ev={current}
           user={user}
           rsvps={rsvps}
@@ -341,7 +352,11 @@ function Drawer({
   onDuplicated,
   onCheck,
   notify,
+  partners,
+  setPartners,
 }: {
+  partners: Partner[];
+  setPartners: React.Dispatch<React.SetStateAction<Partner[]>>;
   ev: OsEvent;
   user: OsUser;
   rsvps: Rsvps;
@@ -491,6 +506,23 @@ function Drawer({
       </section>
 
       <section className="ev-sec">
+        <p className="st-label">Student orgs we're working with</p>
+        <OrgPicker ev={ev} partners={partners} setPartners={setPartners} send={send} notify={notify} />
+      </section>
+
+      {!isPast && (
+        <section className="ev-sec">
+          <p className="st-label">RSVPs so far</p>
+          <RsvpLog ev={ev} send={send} />
+        </section>
+      )}
+
+      <section className="ev-sec">
+        <p className="st-label">Handoff notes</p>
+        <Inline multiline value={ev.handoff} placeholder="Where things stand, who you’re talking to, what’s next. Anyone taking over reads this first." onCommit={(handoff) => save({ handoff })} />
+      </section>
+
+      <section className="ev-sec">
         <p className="st-label">{isPast ? 'Event stats' : 'Event stats (fill in on the day)'}</p>
         <div className="ev-stats">
           {(
@@ -509,6 +541,13 @@ function Drawer({
         <Inline multiline value={ev.top_questions} placeholder="Top questions from the room (no names)" onCommit={(top_questions) => save({ top_questions })} />
         <p className="aos-muted aos-small">Counts and questions only. Participant poll answers stay with Michael.</p>
       </section>
+
+      {isPast && (
+        <section className="ev-sec">
+          <p className="st-label">Recap</p>
+          <Inline multiline value={ev.recap} placeholder="What worked, what to change next time. It carries over when you duplicate this event." onCommit={(recap) => save({ recap })} />
+        </section>
+      )}
 
       <section className="ev-sec">
         <p className="st-label">Notes</p>
@@ -549,5 +588,213 @@ function Drawer({
         )}
       </div>
     </aside>
+  );
+}
+
+// Pick student orgs for this event from the shared directory, or add a new one on the spot.
+function OrgPicker({ ev, partners, setPartners, send, notify }: { ev: OsEvent; partners: Partner[]; setPartners: React.Dispatch<React.SetStateAction<Partner[]>>; send: (b: Record<string, unknown>) => Promise<OsEvent | undefined>; notify: (m: string) => void }) {
+  const [adding, setAdding] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const linked = ev.partners.map((id) => partners.find((p) => p.id === id)).filter((p): p is Partner => !!p);
+  const others = partners.filter((p) => !ev.partners.includes(p.id));
+  const set = (ids: string[]) => send({ action: 'set_partners', id: ev.id, ids });
+  return (
+    <div className="ev-orgs">
+      {linked.length === 0 && <p className="aos-muted aos-small">No student orgs yet. Add the clubs and groups helping with this event.</p>}
+      {linked.map((p) => (
+        <div key={p.id} className="ev-org">
+          <div>
+            <b>{p.name}</b>
+            <span className="aos-muted aos-small">{[p.campus, p.contact_name && `${p.contact_name}${p.contact_role ? `, ${p.contact_role}` : ''}`].filter(Boolean).join(' · ')}</span>
+            <span className="aos-small">{[p.email, p.phone, p.instagram].filter(Boolean).join(' · ')}</span>
+          </div>
+          <button className="st-x" aria-label={`Remove ${p.name}`} onClick={() => set(ev.partners.filter((x) => x !== p.id))}>
+            ×
+          </button>
+        </div>
+      ))}
+      {adding ? (
+        <div className="ev-org-add">
+          <select
+            className="aos-input"
+            value=""
+            onChange={(e) => {
+              if (e.target.value === '__new') setCreating(true);
+              else if (e.target.value) set([...ev.partners, e.target.value]);
+              setAdding(false);
+            }}
+            autoFocus
+          >
+            <option value="">Choose an organization</option>
+            {others.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+                {p.campus ? ` (${p.campus})` : ''}
+              </option>
+            ))}
+            <option value="__new">New organization…</option>
+          </select>
+        </div>
+      ) : (
+        <button className="aos-ghost ev-org-btn" onClick={() => (partners.length ? setAdding(true) : setCreating(true))}>
+          Add a student org
+        </button>
+      )}
+      {creating && (
+        <PartnerForm
+          campus={ev.campus}
+          onClose={() => setCreating(false)}
+          onSaved={(p) => {
+            setPartners((xs) => [...xs, p].sort((a, b) => a.name.localeCompare(b.name)));
+            set([...ev.partners, p.id]);
+            setCreating(false);
+          }}
+          notify={notify}
+        />
+      )}
+    </div>
+  );
+}
+
+const PARTNER_FIELDS: [keyof Partner, string, string][] = [
+  ['name', 'Organization', 'Black Student-Athlete Association'],
+  ['campus', 'Campus', 'San Diego State'],
+  ['contact_name', 'Contact', 'Who we talk to'],
+  ['contact_role', 'Their role', 'President, events chair'],
+  ['email', 'Email', 'name@school.edu'],
+  ['phone', 'Phone', ''],
+  ['instagram', 'Instagram', '@handle'],
+];
+
+function PartnerForm({ partner, campus, onClose, onSaved, notify }: { partner?: Partner; campus?: string; onClose: () => void; onSaved: (p: Partner) => void; notify: (m: string) => void }) {
+  const [f, setF] = useState<Record<string, string>>(() => ({ campus: campus ?? '', ...(partner ?? {}) }) as Record<string, string>);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="lb-modal" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <form
+        className="lb-modal-body ev-new"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          try {
+            const j = await api<{ partner: Partner }>('/api/os/partners', partner ? { action: 'update', id: partner.id, fields: f } : { action: 'create', fields: f });
+            onSaved(j.partner);
+          } catch (err) {
+            notify(err instanceof Error ? err.message : 'Could not save.');
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div className="lb-modal-head">
+          <p className="aos-h3">{partner ? partner.name : 'New student org'}</p>
+          <button type="button" className="st-x" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+        </div>
+        <div className="st-two ev-pf">
+          {PARTNER_FIELDS.map(([k, label, ph]) => (
+            <label key={k} className="st-field">
+              <span className="st-label">{label}</span>
+              <input className="aos-input" value={f[k] ?? ''} placeholder={ph} required={k === 'name'} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+            </label>
+          ))}
+        </div>
+        <label className="st-field">
+          <span className="st-label">How we work together</span>
+          <textarea className="aos-input" rows={2} value={f.how_we_work ?? ''} placeholder="Promotion, room booking, co-hosting, food" onChange={(e) => setF({ ...f, how_we_work: e.target.value })} />
+        </label>
+        <label className="st-field">
+          <span className="st-label">Notes</span>
+          <textarea className="aos-input" rows={2} value={f.notes ?? ''} placeholder="Best way to reach them, meeting days, anything to know" onChange={(e) => setF({ ...f, notes: e.target.value })} />
+        </label>
+        <div className="lb-modal-foot">
+          <button type="button" className="aos-ghost" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="aos-btn st-btn-sm" disabled={busy || !f.name?.trim()}>
+            {busy ? 'Saving' : 'Save'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+// Every student org we've worked with, and the events we did together.
+function PartnerDirectory({ partners, events, setPartners, onClose, notify, user }: { partners: Partner[]; events: OsEvent[]; setPartners: React.Dispatch<React.SetStateAction<Partner[]>>; onClose: () => void; notify: (m: string) => void; user: OsUser }) {
+  const [edit, setEdit] = useState<Partner | 'new' | null>(null);
+  const [q, setQ] = useState('');
+  const shown = partners.filter((p) => !q.trim() || `${p.name} ${p.campus} ${p.contact_name}`.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <div className="lb-modal" role="dialog" aria-modal="true" aria-label="Student orgs" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="lb-modal-body ev-dir">
+        <div className="lb-modal-head">
+          <p className="aos-h3">Student orgs</p>
+          <button className="st-x" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+        </div>
+        <div className="st-toolbar">
+          <input className="aos-input st-search" placeholder="Search orgs or campuses" value={q} onChange={(e) => setQ(e.target.value)} />
+          <button className="aos-btn st-btn-sm" onClick={() => setEdit('new')}>
+            Add org
+          </button>
+        </div>
+        {shown.length === 0 && <p className="aos-muted">No student orgs yet. Add the first one, or add them from an event.</p>}
+        <div className="ev-dir-list">
+          {shown.map((p) => {
+            const together = events.filter((e) => e.partners.includes(p.id));
+            return (
+              <button key={p.id} className="ev-dir-row" onClick={() => setEdit(p)}>
+                <b>{p.name}</b>
+                <span className="aos-muted aos-small">{[p.campus, p.contact_name, p.email || p.instagram].filter(Boolean).join(' · ')}</span>
+                {together.length > 0 && <span className="aos-small">Events together: {together.map((e) => e.name).join(', ')}</span>}
+              </button>
+            );
+          })}
+        </div>
+        {user.role === 'Admin' && <p className="aos-muted aos-small">Contacts here are shared with the events team so the relationship carries over.</p>}
+      </div>
+      {edit && (
+        <PartnerForm
+          partner={edit === 'new' ? undefined : edit}
+          onClose={() => setEdit(null)}
+          onSaved={(p) => {
+            setPartners((xs) => (xs.some((x) => x.id === p.id) ? xs.map((x) => (x.id === p.id ? p : x)) : [...xs, p]).sort((a, b) => a.name.localeCompare(b.name)));
+            setEdit(null);
+          }}
+          notify={notify}
+        />
+      )}
+    </div>
+  );
+}
+
+// RSVP count check-ins leading up to the event, against the goal.
+function RsvpLog({ ev, send }: { ev: OsEvent; send: (b: Record<string, unknown>) => Promise<OsEvent | undefined> }) {
+  const last = ev.rsvp_log[ev.rsvp_log.length - 1];
+  const [count, setCount] = useState(String(last?.count ?? ''));
+  const goal = ev.rsvp_goal || 25;
+  const max = Math.max(goal, ...ev.rsvp_log.map((x) => x.count), 1);
+  return (
+    <div className="ev-rsvp">
+      <div className="ev-rsvp-row">
+        <input type="number" min={0} className="aos-input" value={count} placeholder="0" onChange={(e) => setCount(e.target.value)} aria-label="RSVP count today" />
+        <button className="aos-ghost" disabled={count === ''} onClick={() => send({ action: 'log_rsvp', id: ev.id, count })}>
+          Log today
+        </button>
+        <span className="aos-muted aos-small">Goal {goal}</span>
+      </div>
+      {ev.rsvp_log.length > 0 && (
+        <div className="ev-spark" aria-label="RSVPs over time">
+          {ev.rsvp_log.slice(-21).map((x) => (
+            <span key={x.date} title={`${x.date}: ${x.count}`} style={{ height: `${Math.max(6, (x.count / max) * 100)}%` }} className={x.count >= goal ? 'ev-spark-hit' : ''} />
+          ))}
+          <i style={{ bottom: `${(goal / max) * 100}%` }} />
+        </div>
+      )}
+      {last && <p className="aos-muted aos-small">Last logged {last.count} on {new Date(`${last.date}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</p>}
+    </div>
   );
 }

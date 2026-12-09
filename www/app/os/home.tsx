@@ -6,6 +6,8 @@ import type { Acx } from './accounts';
 import { boardPeople, readyToSend } from './pipeline';
 import { bandColor, groupBySchool } from './schools';
 import { Icon } from './icons';
+import { lineState, useScorecard } from './scorecard';
+import { AlertsNudge } from './alerts';
 import type { ChatMessage, Interview, OsData, OsEvent, SectionKey, Story } from '@/lib/os-roles';
 
 // The home screen, modeled on the Canvas dashboard students already know:
@@ -24,6 +26,7 @@ const COLORS: Partial<Record<SectionKey, string>> = {
   library: '#854F0B',
   notes: '#5F5E5A',
   insights: '#0C447C',
+  scorecard: '#3B6D11',
 };
 const SUB: Partial<Record<SectionKey, string>> = {
   pipeline: 'Outreach',
@@ -34,6 +37,7 @@ const SUB: Partial<Record<SectionKey, string>> = {
   library: 'ROLA Report · Law for Athletes · NIL.org',
   notes: 'Your notes',
   insights: 'Reports and decisions',
+  scorecard: 'Your quarter goals',
 };
 
 const addDays = (d: string, n: number) => {
@@ -51,6 +55,7 @@ export function Dashboard({ data, crm, cx, nav, go }: { data: OsData; crm: Crm; 
   const [interviews, setInterviews] = useState<Interview[]>([]);
   const [chatTasks, setChatTasks] = useState<ChatMessage[]>([]);
   const today = todayET();
+  const score = useScorecard();
 
   useEffect(() => {
     const quiet = <T,>(path: string, fn: (j: T) => void) => api<T>(path).then(fn).catch(() => {});
@@ -91,6 +96,12 @@ export function Dashboard({ data, crm, cx, nav, go }: { data: OsData; crm: Crm; 
         const due = addDays(eventDay(ev), c.due_offset);
         if (due <= addDays(today, 14)) out.push({ id: `${ev.id}${c.id}`, title: c.text, where: ev.name, due, color: COLORS.events!, icon: 'checklist', go: () => go('events') });
       }
+    }
+    for (const s of stories) {
+      if (me.role === 'Admin' && s.video_review === 'Submitted')
+        out.push({ id: `v${s.id}`, title: `Review video: ${s.title}`, where: `Story board · from ${s.submitted_at.split(' by ')[1] ?? s.owner_name}`, due: today, color: COLORS.stories!, icon: 'video', go: () => go('stories') });
+      if (s.owner_rec === me.id && s.video_review === 'Changes requested')
+        out.push({ id: `f${s.id}`, title: `Fix video: ${s.title}`, where: 'Story board · changes requested', due: today, color: COLORS.stories!, icon: 'video', go: () => go('stories') });
     }
     for (const s of stories)
       if (s.owner_rec === me.id && s.due && s.stage !== 'Published' && s.due <= addDays(today, 14))
@@ -134,8 +145,18 @@ export function Dashboard({ data, crm, cx, nav, go }: { data: OsData; crm: Crm; 
       const up = events.filter((e) => eventDay(e) >= today && e.status !== 'Canceled');
       return [`${up.length} upcoming`, up[0] ? `next ${fmtDate(eventDay(up[0]))}` : 'none scheduled'];
     }
-    if (k === 'stories') return [`${stories.filter((s) => s.stage !== 'Published').length} in progress`, `${stories.filter((s) => s.stage === 'Published').length} published`];
+    if (k === 'stories') {
+      const review = stories.filter((s) => s.video_review === 'Submitted').length;
+      return [`${stories.filter((s) => s.stage !== 'Published').length} in progress`, me.role === 'Admin' ? `${review} videos to review` : `${stories.filter((s) => s.stage === 'Published').length} published`];
+    }
     if (k === 'interviews') return [`${interviews.length} interviews`, `${interviews.filter((i) => i.status === 'New').length} to extract`];
+    if (k === 'scorecard') {
+      if (!score) return [];
+      const mine = score.cards.filter((c) => c.id.startsWith(me.id));
+      const lines = (mine.length ? mine : score.cards).flatMap((c) => c.lines).filter((l) => l.target > 0 && !l.pct);
+      const onPace = lines.filter((l) => ['ok', 'done'].includes(lineState(l, score.quarter))).length;
+      return [score.quarter.week ? `Week ${score.quarter.week} of ${score.quarter.weeks}` : 'Quarter starts Dec 14', lines.length ? `${onPace} of ${lines.length} goals on pace` : 'No goals yet'];
+    }
     if (k === 'insights') return [(data.decisions ?? []).filter((d) => d.status === 'Open').length + ' decisions open'];
     return [];
   };
@@ -149,6 +170,9 @@ export function Dashboard({ data, crm, cx, nav, go }: { data: OsData; crm: Crm; 
       <p className="hm-hello">
         {hello}, {me.name.split(' ')[0]}
       </p>
+      <div className="hm-nudge-wrap">
+        <AlertsNudge go={() => go('profile')} />
+      </div>
       <div className="hm-main">
         <div className="hm-cards">
           {cards.map((c) => (

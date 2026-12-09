@@ -76,7 +76,7 @@ export function effectivePerms(role: Role, grant: string[] = [], revoke: string[
 }
 
 export type SectionKey =
-  | 'home' | 'insights'
+  | 'home' | 'insights' | 'scorecard'
   | 'queue' | 'tasks' | 'accounts' | 'drafts' | 'pipeline'
   | 'today' | 'schools' | 'reports' | 'decisions' | 'agents' | 'import' | 'profile' | 'connections' | 'outreach' | 'team'
   | 'stories' | 'notes' | 'library' | 'events' | 'interviews' | 'chat';
@@ -94,6 +94,7 @@ export const SECTIONS: { key: SectionKey; label: string; perm: Perm | null; grou
   { key: 'interviews', label: 'Interviews', perm: 'interviews', group: 'Studio', icon: 'mic' },
   { key: 'library', label: 'Library', perm: 'library', group: 'Studio', icon: 'book' },
   { key: 'notes', label: 'Notes', perm: 'notes', group: 'Main', icon: 'note' },
+  { key: 'scorecard', label: 'Scorecard', perm: null, group: 'Main', icon: 'target' },
   { key: 'insights', label: 'Insights', perm: 'reports', group: 'Main', icon: 'chart' },
   { key: 'chat', label: 'Messages', perm: 'chat', group: 'Hidden', icon: 'chat' },
   { key: 'profile', label: 'Account', perm: null, group: 'Hidden', icon: 'user' },
@@ -114,6 +115,10 @@ export const SECTIONS: { key: SectionKey; label: string; perm: Perm | null; grou
 export function sectionsFor(perms: Perm[]) {
   return SECTIONS.filter((s) => s.perm === null || perms.includes(s.perm));
 }
+// The quarter the scorecard measures. Targets come from the intern program's quarter goals.
+export const QUARTER = { label: 'Winter quarter', start: '2026-12-14', weeks: 12 };
+export type ScoreLine = { key: string; label: string; actual: number; target: number; unit?: string; note?: string; pct?: boolean };
+export type ScoreCard = { id: string; name: string; track: string; lines: ScoreLine[] };
 export const navFor = (perms: Perm[]) => sectionsFor(perms).filter((s) => s.group !== 'Hidden');
 
 // The 12-stage outreach pipeline.
@@ -307,6 +312,7 @@ export type Story = {
   x: number; y: number; guest: string; guest_approved: boolean; guest_approved_on: string;
   owner_rec: string; owner_name: string; source_url: string; interview_rec: string; published_links: string; due: string;
   created_by: string; created: string;
+  video_link: string; video_review: '' | 'Submitted' | 'Changes requested' | 'Approved'; review_note: string; submitted_at: string;
 };
 export type Note = { id: string; title: string; body: string; owner_rec: string; owner_name: string; shared: boolean; pinned: boolean; folder: string; interview_rec: string; updated_at: string; created: string };
 export const LIBRARY_SOURCES = ['ROLA Report', 'Law for Athletes', 'nameimagelikeness.org'] as const;
@@ -332,7 +338,10 @@ export type OsEvent = {
   speaker: string; educator: string; filmed: boolean; campus_permission: string; releases: number; rsvp_goal: number; counts_workshop_rsvps: boolean;
   headcount: number; sports_count: number; schools_count: number; top_questions: string; checklist: CheckItem[]; notes: string;
   owner_rec: string; owner_name: string; created_by: string; created: string;
+  partners: string[]; handoff: string; recap: string; rsvp_log: { date: string; count: number }[];
 };
+// Student orgs and campus partners, shared across events.
+export type Partner = { id: string; name: string; campus: string; contact_name: string; contact_role: string; email: string; phone: string; instagram: string; how_we_work: string; notes: string; created_by: string };
 // Checklist template: due_offset is days relative to the event (negative = before).
 export const CHECKLIST_TEMPLATE: Record<string, Omit<CheckItem, 'id' | 'done'>[]> = {
   base: [

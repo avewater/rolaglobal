@@ -145,6 +145,7 @@ export function StoriesView({ user, notify }: { user: OsUser; notify: (m: string
             send({ action: 'move', id: sel.id, stage, x: cardX(i), y }, sel);
           }}
           onApprove={(approved) => send({ action: 'approve', id: sel.id, approved })}
+          onVideo={(body) => send({ ...body, id: sel.id })}
           onClaim={() => send({ action: 'claim', id: sel.id })}
           onDelete={async () => {
             if (!confirm('Delete this story?')) return;
@@ -361,6 +362,9 @@ function StoryCard({
           ))}
           {s.guest_approved && <span className="st-ok">Approved</span>}
           {waiting && <span className="st-wait">Awaiting guest</span>}
+          {s.video_review === 'Submitted' && <span className="st-wait">Video in review</span>}
+          {s.video_review === 'Changes requested' && <span className="st-bad">Video changes</span>}
+          {s.video_review === 'Approved' && s.stage !== 'Published' && <span className="st-ok">Video approved</span>}
         </div>
         {s.owner_name && <Avatar name={s.owner_name} size={22} />}
       </div>
@@ -408,7 +412,9 @@ function Inspector({
   onApprove,
   onClaim,
   onDelete,
+  onVideo,
 }: {
+  onVideo: (body: Record<string, unknown>) => Promise<Story | undefined>;
   story: Story;
   user: OsUser;
   onClose: () => void;
@@ -491,6 +497,7 @@ function Inspector({
         <span className="st-label">Source article</span>
         <Inline value={s.source_url} placeholder="https://" onCommit={(source_url) => onSave({ source_url })} />
       </div>
+      <VideoPanel s={s} user={user} onVideo={onVideo} />
       <div className="st-field">
         <span className="st-label">Published links</span>
         <Inline multiline value={s.published_links} placeholder="One link per line, once it’s live" onCommit={(published_links) => onSave({ published_links })} />
@@ -517,5 +524,64 @@ function Inspector({
         )}
       </div>
     </aside>
+  );
+}
+
+// Submit a video for review, or review one (admins). Videos are links: files are too big to upload here.
+function VideoPanel({ s, user, onVideo }: { s: Story; user: OsUser; onVideo: (b: Record<string, unknown>) => Promise<Story | undefined> }) {
+  const [link, setLink] = useState(s.video_link);
+  const [c, setC] = useState({ captions: false, sources: false, release: false });
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const admin = user.role === 'Admin';
+  const canSubmit = !s.video_review || s.video_review === 'Changes requested';
+  const go = async (b: Record<string, unknown>) => {
+    setBusy(true);
+    const out = await onVideo(b);
+    setBusy(false);
+    if (out) setNote('');
+  };
+  return (
+    <div className="st-field vd-panel">
+      <span className="st-label">Video</span>
+      {s.video_review && (
+        <div className={`vd-status vd-${s.video_review.replace(/\s/g, '').toLowerCase()}`}>
+          <b>{s.video_review === 'Submitted' ? 'In review' : s.video_review}</b>
+          {s.submitted_at && <span className="aos-muted aos-small"> · submitted {s.submitted_at}</span>}
+          {s.video_link && (
+            <a href={s.video_link} target="_blank" rel="noreferrer" className="vd-link">
+              Watch
+            </a>
+          )}
+          {s.review_note && <p className="vd-note">{s.review_note}</p>}
+        </div>
+      )}
+      {canSubmit && (
+        <div className="vd-form">
+          <input className="aos-input" placeholder="Video link (Drive, Dropbox or unlisted YouTube)" value={link} onChange={(e) => setLink(e.target.value)} />
+          <label className="st-approve"><input type="checkbox" checked={c.captions} onChange={(e) => setC({ ...c, captions: e.target.checked })} /><span>Captions done</span></label>
+          <label className="st-approve"><input type="checkbox" checked={c.sources} onChange={(e) => setC({ ...c, sources: e.target.checked })} /><span>Facts and sources cited</span></label>
+          <label className="st-approve"><input type="checkbox" checked={c.release} onChange={(e) => setC({ ...c, release: e.target.checked })} /><span>Everyone on camera signed a release</span></label>
+          <input className="aos-input" placeholder="Note for the reviewer (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+          <button className="aos-btn st-btn-sm" disabled={busy || !link.trim()} onClick={() => go({ action: 'submit_video', link, checklist: c, note })}>
+            {busy ? 'Submitting' : s.video_review === 'Changes requested' ? 'Resubmit video' : 'Submit video'}
+          </button>
+        </div>
+      )}
+      {admin && s.video_review === 'Submitted' && (
+        <div className="vd-form">
+          <input className="aos-input" placeholder="Note (needed if you ask for changes)" value={note} onChange={(e) => setNote(e.target.value)} />
+          <div className="vd-actions">
+            <button className="aos-btn st-btn-sm" disabled={busy} onClick={() => go({ action: 'review_video', decision: 'Approved', note })}>
+              Approve
+            </button>
+            <button className="aos-ghost" disabled={busy || !note.trim()} onClick={() => go({ action: 'review_video', decision: 'Changes requested', note })}>
+              Request changes
+            </button>
+          </div>
+        </div>
+      )}
+      {s.video_review === 'Approved' && s.stage !== 'Published' && <p className="aos-small aos-muted">Approved. Post it, add the live links below, then move the story to Published.</p>}
+    </div>
   );
 }
