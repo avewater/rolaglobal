@@ -92,7 +92,7 @@ export async function GET(req: NextRequest) {
         )
       : undefined,
     can(user, 'accounts')
-      ? safe('Team', errors, () => listAll(OS_TABLES.reps, { fields: ['rep_name', 'active', 'os_role', 'os_grant', 'os_revoke'], filterByFormula: '{active}' }))
+      ? safe('Team', errors, () => listAll(OS_TABLES.reps, { fields: ['rep_name', 'active', 'os_role', 'os_grant', 'os_revoke', 'os_team'], filterByFormula: '{active}' }))
       : undefined,
   ]);
 
@@ -125,7 +125,7 @@ export async function GET(req: NextRequest) {
     ?.map((r) => ({
       id: r.id,
       name: str(r.fields.rep_name),
-      canAccounts: isRole(r.fields.os_role) && effectivePerms(r.fields.os_role, list(r.fields.os_grant), list(r.fields.os_revoke)).includes('accounts'),
+      canAccounts: isRole(r.fields.os_role) && effectivePerms(r.fields.os_role, list(r.fields.os_grant), list(r.fields.os_revoke), list(r.fields.os_team)).includes('accounts'),
     }))
     .filter((m) => m.name)
     .sort((a, b) => a.name.localeCompare(b.name));

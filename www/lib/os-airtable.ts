@@ -15,6 +15,11 @@ export const OS_TABLES = {
   items: 'tbl4rTnvpadx2OGBx',
   connections: 'tblOt8mU07tVf09pm',
   rsvps: 'tblJPYRvkHphKGJFd',
+  stories: 'tblHWuUW8XscRGKhs',
+  notes: 'tblXMMyN7sXYzE4Kl',
+  library: 'tblh5dnWB1AoKgTyt',
+  events: 'tblKkmLkPfU81CtCj',
+  interviews: 'tblNF8xXMx4FEQLlO',
 } as const;
 
 export type AirtableRecord = { id: string; createdTime: string; fields: Record<string, unknown> };
