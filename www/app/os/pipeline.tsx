@@ -127,6 +127,7 @@ function Board({ crm, cx, goSend }: { crm: Crm; cx: Acx; goSend: () => void }) {
   const [q, setQ] = useState('');
   const [mine, setMine] = useState(false);
   const [showClosed, setShowClosed] = useState(false);
+  const [phoneCol, setPhoneCol] = useState<Col>('lead');
   const accByLead = useMemo(() => new Map(cx.accounts.filter((a) => a.lead).map((a) => [a.lead, a])), [cx.accounts]);
   const touchesByAcc = useMemo(() => {
     const m = new Map<string, Item[]>();
@@ -165,13 +166,20 @@ function Board({ crm, cx, goSend }: { crm: Crm; cx: Acx; goSend: () => void }) {
           <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} /> Show closed
         </label>
       </div>
+      <div className="pl-steps" role="tablist" aria-label="Step">
+        {COLS.map((c) => (
+          <button key={c.key} role="tab" aria-selected={phoneCol === c.key} className={`pl-col-${c.key}`} onClick={() => setPhoneCol(c.key)}>
+            {c.label} <span>{cards.filter((x) => x.col === c.key).length}</span>
+          </button>
+        ))}
+      </div>
       <div className="pl-board">
         {COLS.map((c) => {
           const list = cards
             .filter((x) => x.col === c.key)
             .sort((a, b) => (a.l.next_action_due || '9999').localeCompare(b.l.next_action_due || '9999'));
           return (
-            <section key={c.key} className={`pl-col pl-col-${c.key}`}>
+            <section key={c.key} className={`pl-col pl-col-${c.key}${phoneCol === c.key ? ' pl-phone-on' : ''}`}>
               <header className="pl-col-head">
                 <span className="pl-col-name">{c.label}</span>
                 <span className="st-lane-count">{list.length}</span>

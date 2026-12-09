@@ -553,3 +553,38 @@
 .aos-root .pl-menu .pl-later .pl-go:hover { background: #1d3550; }
 .hm-hello { grid-column: 1 / -1; margin-bottom: 0; }
 @media (max-width: 1000px) { .hm-hello { order: -2; } }
+/* logo */
+@media (min-width: 900px) {
+  .cv-logo { background: none; width: auto; height: auto; border-radius: 0; padding: 4px 0 10px; }
+  .cv-logo img { display: block; width: 48px; height: auto; }
+}
+.cv-brand { display: inline-flex; align-items: center; gap: 8px; }
+.cv-brand img { display: block; }
+
+/* phones: one pipeline step at a time, picked from chips */
+.pl-steps { display: none; }
+@media (max-width: 700px) {
+  .pl-steps { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .aos-root .pl-steps button { flex: none; border: 1px solid var(--line2); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .aos-root .pl-steps button[aria-selected='true'] { background: var(--c); border-color: var(--c); color: #fff; }
+  .pl-steps button span { opacity: 0.8; margin-left: 2px; }
+  .pl-board { display: block; overflow: visible; }
+  .pl-col { display: none; min-height: 0; }
+  .pl-col.pl-phone-on { display: block; }
+  .pl-col-head { display: none; }
+  .st-toolbar .st-search { flex: 1 1 100%; }
+  .pl-top .aos-btn { padding: 8px 12px; }
+  .sc-grid { grid-template-columns: 1fr; }
+  .hm-hello { font-size: 24px; }
+}
+.cv-signin-mark { display: block; margin-bottom: 4px; }
+.aos-appbar-right { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+.aos-root .cv-refresh { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 700px) {
+  .aos-appbar-in { gap: 8px; }
+  .cv-brand { font-size: 17px !important; gap: 6px; }
+  .cv-brand img { width: 22px; height: auto; }
+  .aos-root .cv-refresh { border: 0; padding: 6px; }
+  .cv-refresh span { display: none; }
+  .aos-nav-btn { padding: 7px 10px !important; }
+}

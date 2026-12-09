@@ -231,7 +231,9 @@ export default function OsApp() {
   return (
     <div className="aos-app cv-app">
       <nav className="cv-rail" aria-label="Main">
-        <a className="cv-logo" href="#home" aria-label="ROLA OS home">R</a>
+        <a className="cv-logo" href="#home" aria-label="ROLA OS home">
+          <img src="/images/rola-mark.png" alt="ROLA" width={48} height={41} />
+        </a>
         {nav.map((s) => (
           <button key={s.key} className="cv-rail-item" aria-current={s.key === section ? 'page' : undefined} onClick={() => go(s.key)}>
             <Icon name={s.icon} size={24} />
@@ -254,7 +256,7 @@ export default function OsApp() {
       </nav>
       <header className="aos-appbar">
         <div className="aos-appbar-in">
-          <a className="aos-brand" href="#home">ROLA <span>OS</span></a>
+          <a className="aos-brand cv-brand" href="#home"><img src="/images/rola-mark.png" alt="" width={26} height={22} />ROLA <span>OS</span></a>
           <NavMenu sections={[...nav, ...(canChat ? sections.filter((x) => x.key === 'chat') : []), ...sections.filter((x) => x.key === 'profile')]} current={section} go={go} />
           <div className="aos-appbar-right">
             {canChat && (
@@ -263,7 +265,10 @@ export default function OsApp() {
                 {unread > 0 && <span className="cv-badge">{unread > 99 ? '99+' : unread}</span>}
               </button>
             )}
-            <button className="aos-ghost" onClick={load} disabled={refreshing}>{refreshing ? 'Refreshing' : 'Refresh'}</button>
+            <button className="aos-ghost cv-refresh" onClick={load} disabled={refreshing} aria-label="Refresh">
+              <Icon name="refresh" size={18} />
+              <span>{refreshing ? 'Refreshing' : 'Refresh'}</span>
+            </button>
           </div>
         </div>
       </header>
@@ -396,6 +401,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
   return (
     <div className="aos-center">
       <form className="aos-signin" onSubmit={submit}>
+        <img src="/images/rola-mark.png" alt="" width={64} height={55} className="cv-signin-mark" />
         <div className="aos-brand aos-brand-lg">ROLA <span>OS</span></div>
         <label htmlFor="passkey" className="aos-eyebrow">Your passkey</label>
         <input id="passkey" type="password" autoComplete="current-password" value={passkey} onChange={(e) => setPasskey(e.target.value)} autoFocus />
