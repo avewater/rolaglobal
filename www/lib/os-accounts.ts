@@ -1,6 +1,6 @@
 import 'server-only';
 import { OS_TABLES, getRecord, list, str, type AirtableRecord } from './os-airtable';
-import { CHANNELS, effectivePerms, isRole, type Account, type Item, type OsUser } from './os-roles';
+import { CHANNELS, effectivePerms, isRole, type Account, type Item, type OsUser, who } from './os-roles';
 
 export const ACCOUNT_READ = ['name', 'account_type', 'title', 'organization', 'email', 'phone', 'linkedin', 'instagram', 'x', 'tiktok', 'website', 'about', 'lead_rec', 'owner_name', 'created_by'];
 export const ITEM_READ = ['title', 'account_rec', 'kind', 'body', 'due_date', 'due_time', 'status', 'assignee_rec', 'assignee_name', 'created_by', 'created_by_rec', 'channel', 'to_name', 'subject', 'done_at', 'done_by', 'touch', 'review', 'flags', 'ai_drafted', 'linkedin_url'];
@@ -22,8 +22,8 @@ export function readAccount(r: AirtableRecord): Account {
     website: str(f.website),
     about: str(f.about),
     lead: str(f.lead_rec) || list(f.lead)[0] || '',
-    owner_name: str(f.owner_name),
-    created_by: str(f.created_by),
+    owner_name: who(str(f.owner_name)),
+    created_by: who(str(f.created_by)),
     created: r.createdTime,
   };
 }
@@ -45,14 +45,14 @@ export function readItem(r: AirtableRecord): Item {
     due_time: str(f.due_time),
     status: st === 'Done' || st === 'Sent' ? st : 'Open',
     assignee: str(f.assignee_rec),
-    assignee_name: str(f.assignee_name),
-    created_by: str(f.created_by),
+    assignee_name: who(str(f.assignee_name)),
+    created_by: who(str(f.created_by)),
     created_by_rec: str(f.created_by_rec),
     done_at: str(f.done_at),
-    done_by: str(f.done_by),
+    done_by: who(str(f.done_by)),
     created: r.createdTime,
     touch: typeof f.touch === 'number' ? f.touch : 0,
-    review: str(f.review),
+    review: str(f.review) === 'Rein' ? 'Michael' : str(f.review),
     flags: str(f.flags),
     ai_drafted: f.ai_drafted === true,
     linkedin_url: str(f.linkedin_url),

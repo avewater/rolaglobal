@@ -484,6 +484,51 @@ function Insights({ data, go }: { data: OsData; go: (k: SectionKey) => void }) {
   );
 }
 
+// Former teammates: their name is already hidden everywhere; this moves their records to you for good.
+function FormerTeammates({ notify }: { notify: (m: string) => void }) {
+  const [left, setLeft] = useState<Record<string, number> | null>(null);
+  const [busy, setBusy] = useState('');
+  const check = useCallback(() => {
+    fetch('/api/os/admin/former', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => setLeft(j.left ?? {}))
+      .catch(() => setLeft({}));
+  }, []);
+  useEffect(check, [check]);
+  if (!left || !Object.values(left).some((n) => n > 0)) return null;
+  return (
+    <div className="aos-stack">
+      <div className="aos-eyebrow">Former teammates</div>
+      {Object.entries(left)
+        .filter(([, n]) => n > 0)
+        .map(([name, n]) => (
+          <div key={name} className="aos-row">
+            <span className="aos-small">
+              {n} records still list {name}. They already show as yours; this moves them to you in Airtable too.
+            </span>
+            <button
+              className="aos-btn aos-self-start"
+              disabled={!!busy}
+              onClick={async () => {
+                setBusy(name);
+                try {
+                  const r = await fetch('/api/os/admin/former', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+                  const j = await r.json();
+                  notify(r.ok ? `Moved ${j.moved} records to you.` : j.error);
+                } finally {
+                  setBusy('');
+                  check();
+                }
+              }}
+            >
+              {busy === name ? 'Moving' : 'Move to me'}
+            </button>
+          </div>
+        ))}
+    </div>
+  );
+}
+
 function Schools({ data }: { data: OsData }) {
   const schools = data.schools ?? [];
   if (!schools.length) return <p className="aos-muted">No schools yet. Add institutions in Airtable and they appear here with their research sample count.</p>;
@@ -597,6 +642,7 @@ function ProfileSection({ data, onSaved, notify }: { data: OsData; onSaved: (u: 
         <div className="aos-eyebrow">What you can see</div>
         <div className="aos-chips">{data.user.perms.map((p) => <Pill key={p}>{p.replace('_', ' ')}</Pill>)}</div>
       </div>
+      {data.user.role === 'Admin' && <FormerTeammates notify={notify} />}
       <p className="aos-muted aos-small">To install on a phone, open this page in Safari or Chrome and choose Add to Home Screen.</p>
       <button className="aos-btn aos-self-start" onClick={signOut}>Sign out</button>
     </div>

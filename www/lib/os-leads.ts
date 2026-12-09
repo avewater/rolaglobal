@@ -1,6 +1,6 @@
 import 'server-only';
 import { OS_TABLES, createRecord, list, num, str, type AirtableRecord } from './os-airtable';
-import { LEAD_STAGES, LEGACY_STAGE, OWNERS, type Activity, type Contact } from './os-roles';
+import { LEAD_STAGES, LEGACY_STAGE, OWNERS, type Activity, type Contact, who } from './os-roles';
 
 export const todayET = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
 
@@ -25,7 +25,7 @@ export function readLead(r: AirtableRecord, seeContact: boolean, instName?: Map<
     institution: instName ? list(f.institution).map((id) => instName.get(id) || '').filter(Boolean).join(', ') : '',
     stage,
     grade: str(f.grade),
-    owner: str(f.lead_owner) || (oldOwner === 'VA' ? 'Michael' : oldOwner === 'Ladi' ? 'Hussain' : oldOwner),
+    owner: who(str(f.lead_owner) || (oldOwner === 'VA' ? 'Michael' : oldOwner === 'Ladi' ? 'Hussain' : oldOwner), false),
     // Older rows used one "source" list that mixed channel and organization type.
     source: str(f.lead_source) || ({ 'Inbound form': 'Inbound form', Referral: 'Referral', LinkedIn: 'LinkedIn', Event: 'Event' } as Record<string, string>)[str(f.source)] || '',
     host_type: str(f.host_type) || ({ SAAC: 'SAAC', Collective: 'Collective', AD: 'Athletic department', Program: 'Sports management program' } as Record<string, string>)[str(f.source)] || '',
@@ -65,7 +65,7 @@ export function readActivity(r: AirtableRecord): Activity {
     type: str(f.type),
     summary: str(f.summary),
     body: str(f.body),
-    by: str(f.by),
+    by: who(str(f.by)),
     at: str(f.at) || r.createdTime,
     from_stage: str(f.from_stage),
     to_stage: str(f.to_stage),
