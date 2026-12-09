@@ -25,7 +25,7 @@ export function readLead(r: AirtableRecord, seeContact: boolean, instName?: Map<
     institution: instName ? list(f.institution).map((id) => instName.get(id) || '').filter(Boolean).join(', ') : '',
     stage,
     grade: str(f.grade),
-    owner: str(f.lead_owner) || (oldOwner === 'VA' ? 'Rein' : oldOwner === 'Ladi' ? 'Hussain' : oldOwner),
+    owner: str(f.lead_owner) || (oldOwner === 'VA' ? 'Michael' : oldOwner === 'Ladi' ? 'Hussain' : oldOwner),
     // Older rows used one "source" list that mixed channel and organization type.
     source: str(f.lead_source) || ({ 'Inbound form': 'Inbound form', Referral: 'Referral', LinkedIn: 'LinkedIn', Event: 'Event' } as Record<string, string>)[str(f.source)] || '',
     host_type: str(f.host_type) || ({ SAAC: 'SAAC', Collective: 'Collective', AD: 'Athletic department', Program: 'Sports management program' } as Record<string, string>)[str(f.source)] || '',

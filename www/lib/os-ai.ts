@@ -40,7 +40,7 @@ export async function draftTouches(lead: Contact, extra: string[] = []) {
   ]
     .filter(Boolean)
     .join('\n');
-  const user = `Research notes from Rein:\n${notes}${extra.length ? `\n\nYour last draft had these problems. Fix them:\n- ${extra.join('\n- ')}` : ''}`;
+  const user = `Research notes:\n${notes}${extra.length ? `\n\nYour last draft had these problems. Fix them:\n- ${extra.join('\n- ')}` : ''}`;
   const res = await fetch(`${process.env.ANTHROPIC_API_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },

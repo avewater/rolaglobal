@@ -87,7 +87,7 @@ export function ItemRow({ item, cx, showAccount, onEdit }: { item: Item; cx: Acx
       <article className="aos-row">
         <div className="aos-row-head">
           <span className="aos-row-title">LinkedIn touch {item.touch}{item.to_name ? ` to ${item.to_name}` : ''}</span>
-          <span className="aos-pill">{item.status === 'Sent' ? `Sent ${item.done_at ? new Date(item.done_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}` : item.review === 'Stopped' ? 'Stopped' : item.review === 'Approved' ? (item.due_date ? `Approved, send ${item.due_date}` : 'Approved, waiting on previous touch') : `With ${item.review || 'Rein'}`}</span>
+          <span className="aos-pill">{item.status === 'Sent' ? `Sent ${item.done_at ? new Date(item.done_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}` : item.review === 'Stopped' ? 'Stopped' : item.review === 'Approved' ? (item.due_date ? `Approved, send ${item.due_date}` : 'Approved, waiting on previous touch') : `With ${item.review || 'Michael'}`}</span>
         </div>
         <div className="aos-body aos-small">{item.body}</div>
         {item.status === 'Open' && item.review !== 'Stopped' && <button className="aos-ghost aos-self-start" onClick={() => cx.go('outreach')}>Open in LinkedIn outreach</button>}

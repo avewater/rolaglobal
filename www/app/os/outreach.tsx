@@ -29,7 +29,7 @@ export function OutreachView({ cx, convert }: { cx: Acx; convert?: (ids: string[
   const groupsWhere = (pred: (xs: Item[]) => boolean) => [...byAccount.entries()].filter(([, xs]) => pred(xs)).map(([acc]) => acc);
   const live = (xs: Item[]) => xs.filter((i) => i.review !== 'Stopped');
   const reinIds = groupsWhere((xs) => live(xs).some((i) => i.review === 'Rein' && i.status === 'Open'));
-  const approvalIds = groupsWhere((xs) => live(xs).some((i) => i.review === 'Michael' && i.status === 'Open'));
+  const approvalIds = groupsWhere((xs) => live(xs).some((i) => (i.review === 'Michael' || (!OUTREACH.reinFirst && i.review === 'Rein')) && i.status === 'Open'));
   const today = todayET();
   const dueToday = touches.filter((i) => i.review === 'Approved' && i.status === 'Open' && i.due_date && i.due_date <= today).sort((a, b) => b.touch - a.touch || a.due_date.localeCompare(b.due_date));
   const scheduled = touches.filter((i) => i.review === 'Approved' && i.status === 'Open' && (!i.due_date || i.due_date > today));
@@ -57,7 +57,7 @@ export function OutreachView({ cx, convert }: { cx: Acx; convert?: (ids: string[
 
   return (
     <div className="aos-stack-lg">
-      <p className="aos-muted">LinkedIn first for Michael's connections: three touches (day 0, day 4, day 9 to 10), drafted by AI from Rein's research, approved by Michael, and sent by Michael from his own LinkedIn. Any reply stops the sequence. Email only after they agree to it on LinkedIn.</p>
+      <p className="aos-muted">LinkedIn first for Michael's connections: three touches (day 0, day 4, day 9 to 10), drafted by AI from the research notes, approved by Michael, and sent by Michael from his own LinkedIn. Any reply stops the sequence. Email only after they agree to it on LinkedIn.</p>
       {sl && (
         <div className={stopLossHit ? 'aos-banner' : 'aos-muted aos-small'}>
           {stopLossHit
@@ -125,7 +125,7 @@ function Prep({ cx, aiInstant, needResearch, needAccount, readyToDraft, accFor, 
   return (
     <div className="aos-stack-lg">
       <section className="aos-stack">
-        {!aiInstant && readyToDraft.length > 0 && <p className="aos-notebox aos-small">These are drafted automatically on the next AI run (weekdays around 10am, 1pm and 4pm Pacific). Drafts then appear in Rein review.</p>}
+        {!aiInstant && readyToDraft.length > 0 && <p className="aos-notebox aos-small">These are drafted automatically on the next AI run (weekdays around 10am, 1pm and 4pm Pacific). Drafts then appear in Approvals.</p>}
         <div className="aos-row-head"><div className="aos-eyebrow">Ready for AI drafts ({readyToDraft.length})</div>{aiInstant && readyToDraft.length > 1 && <button className="aos-btn aos-btn-sm" disabled={!!busy} onClick={draftAll}>Draft all</button>}</div>
         {readyToDraft.map((l) => (
           <article key={l.id} className="aos-row">

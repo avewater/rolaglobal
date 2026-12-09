@@ -110,6 +110,16 @@ export async function updateRecord(table: string, id: string, fields: Record<str
   return call(table, { method: 'PATCH', body: JSON.stringify({ records: [{ id, fields }], typecast: false }) }).then((r) => r.records[0]);
 }
 
+// Batched update, 10 per request.
+export async function updateRecords(table: string, rows: { id: string; fields: Record<string, unknown> }[]): Promise<number> {
+  let n = 0;
+  for (let i = 0; i < rows.length; i += 10) {
+    await call(table, { method: 'PATCH', body: JSON.stringify({ records: rows.slice(i, i + 10), typecast: false }) });
+    n += Math.min(10, rows.length - i);
+  }
+  return n;
+}
+
 export async function deleteRecord(table: string, id: string) {
   return call(`${table}/${id}`, { method: 'DELETE' });
 }

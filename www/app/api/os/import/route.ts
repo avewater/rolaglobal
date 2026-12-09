@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
       ...(ci(t(r.grade), GRADES) ? { grade: ci(t(r.grade), GRADES) } : {}),
       lead_source: ci(t(r.source), SOURCES) || 'Import',
       ...(ci(t(r.host_type), HOST_TYPES) ? { host_type: ci(t(r.host_type), HOST_TYPES) } : {}),
-      lead_owner: ci(t(r.owner), OWNERS) || 'Rein',
+      lead_owner: ci(t(r.owner), OWNERS) || 'Michael',
       ...(t(r.warm_path) ? { warm_path: t(r.warm_path) } : {}),
       ...(reach > 0 ? { athlete_reach: Math.round(reach) } : {}),
       next_action: t(r.next_action) || 'Research lead',

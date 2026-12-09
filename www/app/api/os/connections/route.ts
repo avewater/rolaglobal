@@ -28,7 +28,7 @@ function read(r: AirtableRecord): Connection {
   };
 }
 
-// Michael's 1st-degree LinkedIn connections, from LinkedIn's own data export. Rein triages them here.
+// Michael's 1st-degree LinkedIn connections, from LinkedIn's own data export. Michael triages them here.
 export async function GET(req: NextRequest) {
   const user = await getUser(req);
   if (!user) return bad('signed_out', 401);
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
             ...(c.connected_on ? { li_connected_on: c.connected_on } : {}),
             warm_path: `1st-degree LinkedIn connection of Michael${c.connected_on ? ` since ${c.connected_on}` : ''}`,
             pipeline_stage: 'New',
-            lead_owner: 'Rein',
+            lead_owner: 'Michael',
             next_action: 'Research connection',
             next_action_due: today,
             stage_changed_at: today,

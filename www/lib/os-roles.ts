@@ -129,7 +129,7 @@ export const GRADES = ['A', 'B', 'C'] as const;
 // Source: how the lead reached us. Host type: what kind of organization they are with.
 export const SOURCES = ['Online lead', 'Referral', 'Inbound form', 'LinkedIn', 'Event', 'Import', 'Other'] as const;
 export const HOST_TYPES = ['SAAC', 'Athletic department', 'Collective', 'Agency', 'Campus organization', 'Sports management program', 'Professional organization', 'Nonprofit', 'Other'] as const;
-export const OWNERS = ['Michael', 'Rein', 'Sid', 'Hussain'] as const;
+export const OWNERS = ['Michael', 'Sid', 'Hussain'] as const;
 export const LOG_TYPES = ['Email logged', 'LinkedIn logged', 'Call logged', 'Reply received'] as const;
 export const ACTIVITY_TYPES = ['Stage change', 'Comment', 'Email logged', 'LinkedIn logged', 'Call logged', 'Reply received', 'Note', 'Import'] as const;
 // Old 5-stage values, read only so nothing already in Airtable disappears from the board.
@@ -277,8 +277,8 @@ export const OUTREACH = {
   laneA: [0, 4, 9] as const,
   laneB: [0, 8, 19] as const,
   dailyCap: 10,
-  // For the first weeks every AI draft goes to Rein before Michael. Set false to skip her step.
-  reinFirst: true,
+  // A teammate review step before Michael's approval. Off since Dec 7, 2026: Michael approves directly.
+  reinFirst: false,
   // Stop-loss: fewer than this many replies from the first 50 Touch 1 messages means rework the message.
   stopLossReplies: 10,
   stopLossWindow: 50,

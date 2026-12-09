@@ -731,7 +731,7 @@ export function LeadDrawer({ id, crm, onClose }: { id: string; crm: Crm; onClose
             {crm.canEdit && (
               <section className="aos-stack">
                 <div className="aos-eyebrow">Comment</div>
-                <textarea className="aos-input" rows={3} placeholder="Write a note for the team. Type @Rein or @Michael to tag someone." value={comment} onChange={(e) => setComment(e.target.value)} maxLength={4000} />
+                <textarea className="aos-input" rows={3} placeholder="Write a note for the team. Type @Michael or @Sid to tag someone." value={comment} onChange={(e) => setComment(e.target.value)} maxLength={4000} />
                 <button className="aos-btn aos-btn-sm aos-self-start" disabled={!comment.trim() || !!busy} onClick={() => log('Comment', comment)}>{busy === 'Comment' ? 'Posting' : 'Post comment'}</button>
               </section>
             )}
@@ -1011,7 +1011,7 @@ export function ImportView({ crm }: { crm: Crm }) {
                   ))}
                 </tbody>
               </table>
-              <p className="aos-muted aos-small">First 5 rows. Missing next actions become "Research lead" due today. Missing owners go to Rein. Rows marked Do Not Contact stay Do Not Contact.</p>
+              <p className="aos-muted aos-small">First 5 rows. Missing next actions become "Research lead" due today. Missing owners go to Michael. Rows marked Do Not Contact stay Do Not Contact.</p>
             </div>
           )}
           {err && <p className="aos-error">{err}</p>}

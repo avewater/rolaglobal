@@ -14,7 +14,7 @@ const YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Grad student', 'Oth
 
 // Consent shown on /workshop. Change CONSENT_VERSION whenever the privacy note or checkbox wording changes,
 // so every signup records which wording the athlete agreed to.
-const CONSENT_VERSION = '2026-12-07';
+const CONSENT_VERSION = '2026-12-07 with workshop terms v1 (/workshop-terms)';
 const CONSENT_TEXT = "I am 18 or older. It's OK to email me the workshop date and details, and to ask for my feedback after.";
 
 // LOCKED WEBINARS. Add one line per confirmed session once the date and time are set; Event markup

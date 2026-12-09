@@ -1,7 +1,7 @@
 'use client';
 
-// Michael's LinkedIn connections: import LinkedIn's own export, then Rein triages each one.
-// A Fit becomes a Lane A lead (LinkedIn first) for Rein to research.
+// Michael's LinkedIn connections: import LinkedIn's own export, then each one is triaged.
+// A Fit becomes a Lane A lead (LinkedIn first) to research.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Connection } from '@/lib/os-roles';
 import { liDate } from '@/lib/os-connections';
@@ -79,7 +79,7 @@ export function ConnectionsView({ crm }: { crm: Crm }) {
   return (
     <div className="aos-stack-lg">
       <p className="aos-muted">
-        Michael's 1st-degree LinkedIn connections. Mark each one Fit, Not now or No. A Fit becomes a lead (LinkedIn first, owner Rein) with next action Research connection. Likely fits, by title and company, are at the top.
+        Michael's 1st-degree LinkedIn connections. Mark each one Fit, Not now or No. A Fit becomes a lead (LinkedIn first, owner Michael) with next action Research connection. Likely fits, by title and company, are at the top.
       </p>
       {crm.canImport && <ImportConnections onDone={load} notify={crm.notify} />}
       {err && <p className="aos-error">{err}</p>}

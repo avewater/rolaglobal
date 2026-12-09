@@ -38,6 +38,25 @@ export function TeamReport({ go }: { go: (k: SectionKey, sub?: string) => void }
     api<Report>(`/api/os/team?range=${range}`).then(setData).catch((e) => setErr(e instanceof Error ? e.message : 'Could not load.'));
   }, [range]);
 
+  const [removed, setRemoved] = useState<{ id: string; name: string; leads: number; accounts: number; items: number }[]>([]);
+  const [moving, setMoving] = useState('');
+  const loadRemoved = () => api<{ removed: typeof removed }>('/api/os/team', { action: 'removed' }).then((r) => setRemoved(r.removed)).catch(() => {});
+  useEffect(() => {
+    loadRemoved();
+  }, []);
+  const move = async (id: string, name: string) => {
+    if (!window.confirm(`Move ${name}'s open leads, accounts, tasks and drafts to you?`)) return;
+    setMoving(id);
+    try {
+      const r = await api<{ leads: number; accounts: number; items: number }>('/api/os/team', { action: 'reassign', rep: id });
+      window.alert(`Moved to you: ${r.leads} leads, ${r.accounts} accounts, ${r.items} open tasks and drafts. Refresh to see them in your lists.`);
+      loadRemoved();
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : 'Could not move the work.');
+    } finally {
+      setMoving('');
+    }
+  };
   const t = data?.totals;
   const list = (data?.newAccounts ?? []).filter((a) => !q.trim() || [a.name, a.organization, a.type, a.by].some((v) => v.toLowerCase().includes(q.trim().toLowerCase())));
   return (
@@ -50,6 +69,12 @@ export function TeamReport({ go }: { go: (k: SectionKey, sub?: string) => void }
         </div>
         {data && <span className="aos-small aos-muted">{data.label}, Pacific time</span>}
       </div>
+      {removed.filter((r) => r.leads + r.accounts + r.items > 0).map((r) => (
+        <div key={r.id} className="aos-panel aos-row-head">
+          <span>{r.name} no longer has access. Still assigned to {r.name}: {r.leads} leads, {r.accounts} accounts, {r.items} open tasks and drafts.</span>
+          <button className="aos-btn aos-btn-sm" disabled={!!moving} onClick={() => move(r.id, r.name)}>{moving === r.id ? 'Moving' : 'Move all to me'}</button>
+        </div>
+      ))}
       {err && <p className="aos-error">{err}</p>}
       {!data && !err && <p className="aos-muted">Loading</p>}
       {data && t && (

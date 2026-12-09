@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { OS_TABLES, listAll, str } from '@/lib/os-airtable';
+import { OS_TABLES, listAll, str, updateRecords } from '@/lib/os-airtable';
 import { can, getUser } from '@/lib/os-session';
 import { LEAD_STAGES, isOpenStage } from '@/lib/os-roles';
 
@@ -111,4 +111,63 @@ export async function GET(req: NextRequest) {
       .slice(0, 300)
       .map((a) => ({ id: a.id, name: str(a.fields.name), organization: str(a.fields.organization), type: str(a.fields.account_type), by: str(a.fields.created_by), at: a.createdTime })),
   });
+}
+
+// Hand a removed teammate's open work to the admin who clicks: leads they own, accounts they own,
+// open tasks and messages assigned to them, and outreach drafts waiting on their review. History is untouched.
+async function workOf(rep: { id: string; name: string }) {
+  const first = rep.name.split(' ')[0];
+  const [leads, accounts, items] = await Promise.all([
+    listAll(OS_TABLES.contacts, { fields: ['lead_owner'], filterByFormula: `{lead_owner} = '${first.replace(/'/g, "\\'")}'`, max: 20000 }),
+    listAll(OS_TABLES.accounts, { fields: ['owner_rec'], filterByFormula: `{owner_rec} = '${rep.id}'`, max: 20000 }),
+    listAll(OS_TABLES.items, { fields: ['assignee_rec', 'status', 'review'], filterByFormula: `AND({status} = 'Open', OR({assignee_rec} = '${rep.id}', {review} = '${first.replace(/'/g, "\\'")}'))`, max: 20000 }),
+  ]);
+  return { leads, accounts, items: items.filter((r) => str(r.fields.status) === 'Open'), first };
+}
+
+export async function POST(req: NextRequest) {
+  const user = await getUser(req);
+  if (!user) return NextResponse.json({ error: 'signed_out' }, { status: 401 });
+  if (!can(user, 'manage_team')) return NextResponse.json({ error: 'Admins only.' }, { status: 403 });
+  let b: any;
+  try {
+    b = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Bad request.' }, { status: 400 });
+  }
+  const reps = await listAll(OS_TABLES.reps, { fields: ['rep_name', 'active'], max: 200 });
+  const removed = reps.filter((r) => r.fields.active !== true).map((r) => ({ id: r.id, name: str(r.fields.rep_name) })).filter((r) => r.name);
+  if (b.action === 'removed') {
+    const out = [];
+    for (const rep of removed) {
+      const w = await workOf(rep);
+      out.push({ id: rep.id, name: rep.name, leads: w.leads.length, accounts: w.accounts.length, items: w.items.length });
+    }
+    return NextResponse.json({ removed: out });
+  }
+  if (b.action === 'reassign') {
+    const rep = removed.find((r) => r.id === b.rep);
+    if (!rep) return NextResponse.json({ error: 'Only work from a deactivated teammate can be moved.' }, { status: 400 });
+    const w = await workOf(rep);
+    const me = user.name.split(' ')[0];
+    try {
+      const leads = await updateRecords(OS_TABLES.contacts, w.leads.map((r) => ({ id: r.id, fields: { lead_owner: me } })));
+      const accounts = await updateRecords(OS_TABLES.accounts, w.accounts.map((r) => ({ id: r.id, fields: { owner_rec: user.id, owner_name: user.name } })));
+      const items = await updateRecords(
+        OS_TABLES.items,
+        w.items.map((r) => ({
+          id: r.id,
+          fields: {
+            ...(str(r.fields.assignee_rec) === rep.id ? { assignee_rec: user.id, assignee_name: user.name } : {}),
+            ...(str(r.fields.review) === w.first ? { review: me } : {}),
+          },
+        })),
+      );
+      return NextResponse.json({ ok: true, leads, accounts, items });
+    } catch (e) {
+      console.error('reassign', e);
+      return NextResponse.json({ error: 'Stopped partway. Press the button again to finish; anything already moved stays moved.' }, { status: 500 });
+    }
+  }
+  return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
 }

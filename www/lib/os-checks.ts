@@ -37,7 +37,7 @@ export function checkDraft(body: string, opts: { touch: number; currentWork?: st
   if (opts.touch === 1 && opts.currentWork) {
     const first = body.split(/\n/).find((l) => l.trim() && !/^(hi|hey|hello)\b[^.!?]*,?$/i.test(l.trim())) ?? '';
     const cw = new Set(words(opts.currentWork));
-    if (cw.size && !words(first).some((w) => cw.has(w))) soft.push("First line does not use Rein's \"What they're working on\" note");
+    if (cw.size && !words(first).some((w) => cw.has(w))) soft.push("First line does not use the \"What they're working on\" note");
   }
   const sim = Math.max(0, ...(opts.others ?? []).map((o) => similarity(body, o)));
   if (sim >= 0.5) soft.push('Very similar to another draft this week');
