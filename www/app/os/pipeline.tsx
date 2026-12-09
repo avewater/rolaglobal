@@ -5,7 +5,7 @@ import { ImportView, NewLead, Pipeline as LeadList, api, todayET, fmtDate, type 
 import { ConnectionsView } from './connections';
 import { OutreachView } from './outreach';
 import { DraftsView, type Acx } from './accounts';
-import type { Account, Contact, Item } from '@/lib/os-roles';
+import { OWNERS, type Account, type Contact, type Item } from '@/lib/os-roles';
 
 // One screen for the whole CRM, in the order the work happens:
 // Lead → Account → Message → Follow-up → Outcome (Booked, No answer, Not right now).
@@ -40,6 +40,47 @@ export function colOf(l: Contact, acc: Account | undefined, touches: Item[]): Co
   if (l.stage === 'Draft Ready' || l.stage === 'Approved') return 'message';
   if (acc) return touches.some((t) => t.status === 'Open' && t.review !== 'Stopped') ? 'message' : 'account';
   return 'lead';
+}
+
+// Everyone on the board: every lead, plus accounts entered by hand that have no lead yet.
+// Those get a stand-in card (id "acc:…"); the first action on it creates and links their lead.
+export type Person = { l: Contact; acc?: Account; touches: Item[]; col: Col; out: Outcome | null; virtual: boolean; task?: Item };
+export function boardPeople(leads: Contact[], accounts: Account[], items: Item[]): Person[] {
+  const accByLead = new Map(accounts.filter((a) => a.lead).map((a) => [a.lead, a]));
+  const touchesByAcc = new Map<string, Item[]>();
+  const taskByAcc = new Map<string, Item>();
+  for (const i of items) {
+    if (i.touch > 0) touchesByAcc.set(i.account, [...(touchesByAcc.get(i.account) ?? []), i]);
+    else if (i.kind === 'Entry' && i.status === 'Open' && i.due_date) {
+      const cur = taskByAcc.get(i.account);
+      if (!cur || i.due_date < cur.due_date) taskByAcc.set(i.account, i);
+    }
+  }
+  const leadIds = new Set(leads.map((l) => l.id));
+  const out: Person[] = leads.map((l) => {
+    const acc = accByLead.get(l.id);
+    const touches = acc ? touchesByAcc.get(acc.id) ?? [] : [];
+    return { l, acc, touches, col: colOf(l, acc, touches), out: outcomeOf(l), virtual: false, task: acc ? taskByAcc.get(acc.id) : undefined };
+  });
+  for (const acc of accounts) {
+    if (acc.lead && leadIds.has(acc.lead)) continue;
+    const touches = touchesByAcc.get(acc.id) ?? [];
+    const sent = touches.filter((t) => t.status === 'Sent').length;
+    const task = taskByAcc.get(acc.id);
+    const l = standIn(acc, sent ? `Touch ${Math.min(sent, 3)}` : touches.length ? 'Draft Ready' : 'Researched', task);
+    out.push({ l, acc, touches, col: colOf(l, acc, touches), out: null, virtual: true, task });
+  }
+  return out;
+}
+function standIn(acc: Account, stage: string, task?: Item): Contact {
+  const owner = OWNERS.find((o) => (acc.owner_name || acc.created_by).toLowerCase().startsWith(o.toLowerCase())) || '';
+  return {
+    id: `acc:${acc.id}`, name: acc.name, title: acc.title, organization: acc.organization, institution: '', stage, grade: '', owner, source: '', host_type: '',
+    found_url: '', fit_reason: '', found_on: '', draft_subject: '', draft_message: '', notes: '', channel: '', warm_path: '', athlete_reach: 0,
+    next_action: task?.title ?? '', next_action_due: task?.due_date ?? '', last_touch: '', stage_changed_at: '', pinned_note: '', disposition_reason: '', dnc: false,
+    linkedin_url: acc.linkedin, lane: '', rel_strength: '', current_work: '', must_mention: '', li_connected_on: '', email_consent: false, email_consent_on: '', email_consent_note: '',
+    email: acc.email, phone: acc.phone,
+  };
 }
 
 const addDays = (d: string, n: number) => {
@@ -128,27 +169,18 @@ function Board({ crm, cx, goSend }: { crm: Crm; cx: Acx; goSend: () => void }) {
   const [mine, setMine] = useState(false);
   const [showClosed, setShowClosed] = useState(false);
   const [phoneCol, setPhoneCol] = useState<Col>('lead');
-  const accByLead = useMemo(() => new Map(cx.accounts.filter((a) => a.lead).map((a) => [a.lead, a])), [cx.accounts]);
-  const touchesByAcc = useMemo(() => {
-    const m = new Map<string, Item[]>();
-    for (const i of cx.items) if (i.touch > 0) m.set(i.account, [...(m.get(i.account) ?? []), i]);
-    return m;
-  }, [cx.items]);
+  const [full, setFull] = useState<Col[]>([]);
   const today = todayET();
   const me = crm.user.name.split(' ')[0];
+  const all = useMemo(() => boardPeople(crm.leads, cx.accounts, cx.items), [crm.leads, cx.accounts, cx.items]);
 
   const cards = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return crm.leads
-      .filter((l) => !term || `${l.name} ${l.organization} ${l.institution} ${l.title}`.toLowerCase().includes(term))
-      .filter((l) => !mine || l.owner === me)
-      .map((l) => {
-        const acc = accByLead.get(l.id);
-        const touches = acc ? touchesByAcc.get(acc.id) ?? [] : [];
-        return { l, acc, touches, col: colOf(l, acc, touches), out: outcomeOf(l) };
-      })
+    return all
+      .filter((c) => !term || `${c.l.name} ${c.l.organization} ${c.l.institution} ${c.l.title}`.toLowerCase().includes(term))
+      .filter((c) => !mine || c.l.owner === me)
       .filter((c) => showClosed || !(c.out === 'Closed' || c.out === 'Do not contact'));
-  }, [crm.leads, q, mine, me, accByLead, touchesByAcc, showClosed]);
+  }, [all, q, mine, me, showClosed]);
 
   return (
     <div className="aos-stack">
@@ -186,10 +218,14 @@ function Board({ crm, cx, goSend }: { crm: Crm; cx: Acx; goSend: () => void }) {
               </header>
               <p className="pl-col-hint">{c.hint}</p>
               <div className="pl-cards">
-                {list.slice(0, 60).map(({ l, acc, touches, out }) => (
-                  <Card key={l.id} l={l} acc={acc} touches={touches} col={c.key} out={out} crm={crm} cx={cx} today={today} goSend={goSend} />
+                {list.slice(0, full.includes(c.key) ? list.length : 40).map(({ l, acc, touches, out, virtual }) => (
+                  <Card key={l.id} l={l} acc={acc} touches={touches} col={c.key} out={out} virtual={virtual} crm={crm} cx={cx} today={today} goSend={goSend} />
                 ))}
-                {list.length > 60 && <p className="pl-col-hint">{list.length - 60} more. Search to narrow.</p>}
+                {list.length > 40 && !full.includes(c.key) && (
+                  <button className="pl-showall" onClick={() => setFull((f) => [...f, c.key])}>
+                    Show all {list.length}
+                  </button>
+                )}
                 {list.length === 0 && <p className="pl-empty">Nothing here</p>}
               </div>
             </section>
@@ -200,7 +236,7 @@ function Board({ crm, cx, goSend }: { crm: Crm; cx: Acx; goSend: () => void }) {
   );
 }
 
-function Card({ l, acc, touches, col, out, crm, cx, today, goSend }: { l: Contact; acc?: Account; touches: Item[]; col: Col; out: Outcome | null; crm: Crm; cx: Acx; today: string; goSend: () => void }) {
+function Card({ l, acc, touches, col, out, virtual, crm, cx, today, goSend }: { l: Contact; acc?: Account; touches: Item[]; col: Col; out: Outcome | null; virtual: boolean; crm: Crm; cx: Acx; today: string; goSend: () => void }) {
   const [busy, setBusy] = useState(false);
   const [menu, setMenu] = useState(false);
   const [later, setLater] = useState(addDays(today, 60));
@@ -227,8 +263,17 @@ function Card({ l, acc, touches, col, out, crm, cx, today, goSend }: { l: Contac
     const r = await api<{ items: Item[] }>('/api/os/outreach', { action: 'stop', id: first.id, replied });
     cx.setItems((xs) => xs.map((x) => r.items.find((y) => y.id === x.id) ?? x));
   };
+  // Hand-entered accounts get their lead the first time someone acts on them.
+  const leadId = async () => {
+    if (!virtual || !acc) return l.id;
+    const r = await api<{ lead: Contact; account: Account }>('/api/os/accounts/link-lead', { id: acc.id });
+    crm.add(r.lead);
+    cx.setAccounts((xs) => xs.map((x) => (x.id === r.account.id ? r.account : x)));
+    return r.lead.id;
+  };
   const setStage = async (stage: string, extra: Record<string, unknown> = {}) => {
-    const r = await api<{ lead: Contact }>(`/api/os/lead/${l.id}`, { action: 'stage', stage, ...extra });
+    const id = await leadId();
+    const r = await api<{ lead: Contact }>(`/api/os/lead/${id}`, { action: 'stage', stage, ...extra });
     crm.patch(r.lead);
     return r.lead;
   };
@@ -260,7 +305,7 @@ function Card({ l, acc, touches, col, out, crm, cx, today, goSend }: { l: Contac
           run(async () => {
             await stopTouches(false);
             await setStage('Closed Lost', { reason: 'Other', note: NOT_NOW });
-            const r = await api<{ lead: Contact }>(`/api/os/lead/${l.id}`, { action: 'update', fields: { next_action: `${NOT_NOW}: check back`, next_action_due: due } });
+            const r = await api<{ lead: Contact }>(`/api/os/lead/${await leadId()}`, { action: 'update', fields: { next_action: `${NOT_NOW}: check back`, next_action_due: due } });
             crm.patch(r.lead);
           }, `${l.name}: back on ${fmtDate(due)}.`);
         }}
@@ -288,10 +333,11 @@ function Card({ l, acc, touches, col, out, crm, cx, today, goSend }: { l: Contac
           onClick={() =>
             run(async () => {
               try {
+                await leadId();
                 const r = await api<{ items: Item[] }>('/api/os/outreach', { action: 'draft', account: acc.id });
                 cx.setItems((xs) => [...r.items, ...xs.filter((x) => !(x.account === acc.id && x.touch > 0))]);
               } catch (e) {
-                crm.open(l.id);
+                if (!virtual) crm.open(l.id);
                 throw e;
               }
             }, 'Messages drafted. Review them under Messages to send.')
@@ -310,7 +356,7 @@ function Card({ l, acc, touches, col, out, crm, cx, today, goSend }: { l: Contac
 
   return (
     <article className={`pl-card${overdue ? ' pl-overdue' : ''}`}>
-      <button className="pl-card-main" onClick={() => (acc && col !== 'lead' ? cx.go('accounts', acc.id) : crm.open(l.id))}>
+      <button className="pl-card-main" onClick={() => (acc && (col !== 'lead' || virtual) ? cx.go('accounts', acc.id) : crm.open(l.id))}>
         <span className="pl-name">{l.name}</span>
         <span className="pl-org">{[l.organization || l.institution, l.title].filter(Boolean).join(' · ')}</span>
         {col === 'follow' && (

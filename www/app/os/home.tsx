@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, fmtDate, todayET, type Crm } from './crm';
 import type { Acx } from './accounts';
-import { colOf, readyToSend } from './pipeline';
+import { boardPeople, readyToSend } from './pipeline';
 import { bandColor, groupBySchool } from './schools';
 import { Icon } from './icons';
 import type { ChatMessage, Interview, OsData, OsEvent, SectionKey, Story } from '@/lib/os-roles';
@@ -122,13 +122,9 @@ export function Dashboard({ data, crm, cx, nav, go }: { data: OsData; crm: Crm; 
   // ---- Card stats ----
   const stats = (k: SectionKey): string[] => {
     if (k === 'pipeline') {
-      const accByLead = new Map(cx.accounts.map((a) => [a.lead, a]));
-      const cols = crm.leads.map((l) => {
-        const a = accByLead.get(l.id);
-        return colOf(l, a, a ? cx.items.filter((i) => i.account === a.id && i.touch > 0) : []);
-      });
+      const cols = boardPeople(crm.leads, cx.accounts, cx.items).map((x) => x.col);
       const toSend = cx.items.filter((i) => readyToSend(i, today)).length;
-      return [`${cols.filter((c) => c === 'lead').length} new leads`, `${toSend} to send`, `${cols.filter((c) => c === 'follow').length} following up`];
+      return [`${cols.filter((c) => c === 'lead').length} leads`, `${cols.filter((c) => c === 'account').length} accounts`, `${toSend} to send`, `${cols.filter((c) => c === 'follow').length} following up`];
     }
     if (k === 'schools') {
       const g = groupBySchool(crm, cx, data.schools ?? []).filter((x) => x.key !== 'none');

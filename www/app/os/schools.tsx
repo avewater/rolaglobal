@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { COLS, colOf, outcomeOf, type Col } from './pipeline';
+import { COLS, boardPeople, outcomeOf, type Col, type Person } from './pipeline';
 import { fmtDate, todayET, type Crm } from './crm';
 import type { Acx } from './accounts';
-import { SAMPLE_FLOOR, type Contact, type Item, type School } from '@/lib/os-roles';
+import { SAMPLE_FLOOR, type School } from '@/lib/os-roles';
 
 // Schools: every lead and account filed under its school or organization automatically.
 // Match order: the lead's linked institution, then an institution whose name appears in the organization,
@@ -13,31 +13,27 @@ import { SAMPLE_FLOOR, type Contact, type Item, type School } from '@/lib/os-rol
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const domainOf = (email?: string) => (email && email.includes('@') ? email.split('@')[1].toLowerCase() : '');
 
-export type Group = { key: string; name: string; school?: School; people: { l: Contact; col: Col }[] };
+export type Group = { key: string; name: string; school?: School; people: Person[] };
 
 export function groupBySchool(crm: Crm, cx: Acx, schools: School[]): Group[] {
-  const accByLead = new Map(cx.accounts.filter((a) => a.lead).map((a) => [a.lead, a]));
-  const touches = new Map<string, Item[]>();
-  for (const i of cx.items) if (i.touch > 0) touches.set(i.account, [...(touches.get(i.account) ?? []), i]);
   const known = schools.map((s) => ({ s, n: norm(s.name) })).filter((x) => x.n.length > 2).sort((a, b) => b.n.length - a.n.length);
   const groups = new Map<string, Group>();
-  const put = (key: string, name: string, school: School | undefined, l: Contact, col: Col) => {
+  const put = (key: string, name: string, school: School | undefined, p: Person) => {
     const g = groups.get(key) ?? { key, name, school, people: [] };
-    g.people.push({ l, col });
+    g.people.push(p);
     groups.set(key, g);
   };
-  for (const l of crm.leads) {
+  for (const p of boardPeople(crm.leads, cx.accounts, cx.items)) {
+    const l = p.l;
     if (l.stage === 'Do Not Contact') continue;
-    const acc = accByLead.get(l.id);
-    const col = colOf(l, acc, acc ? touches.get(acc.id) ?? [] : []);
-    const org = l.institution || acc?.organization || l.organization || '';
+    const org = l.institution || p.acc?.organization || l.organization || '';
     const no = norm(org);
     const hit = (l.institution && known.find((x) => x.n === norm(l.institution.split(',')[0]))) || (no && known.find((x) => no.includes(x.n) || x.n.includes(no)));
-    if (hit) put(`s:${hit.s.id}`, hit.s.name, hit.s, l, col);
-    else if (no) put(`o:${no}`, org.trim(), undefined, l, col);
+    if (hit) put(`s:${hit.s.id}`, hit.s.name, hit.s, p);
+    else if (no) put(`o:${no}`, org.trim(), undefined, p);
     else {
-      const d = domainOf(acc?.email || l.email);
-      put(d ? `d:${d}` : 'none', d || 'No organization yet', undefined, l, col);
+      const d = domainOf(p.acc?.email || l.email);
+      put(d ? `d:${d}` : 'none', d || 'No organization yet', undefined, p);
     }
   }
   for (const s of schools) if (!groups.has(`s:${s.id}`) && s.core > 0) groups.set(`s:${s.id}`, { key: `s:${s.id}`, name: s.name, school: s, people: [] });
@@ -97,8 +93,8 @@ export function SchoolsView({ crm, cx, schools }: { crm: Crm; cx: Acx; schools: 
               {isOpen && (
                 <div className="sc-people">
                   {g.people.length === 0 && <p className="aos-muted aos-small">No contacts here yet.</p>}
-                  {g.people.map(({ l, col }) => (
-                    <button key={l.id} className="sc-person" onClick={() => crm.open(l.id)}>
+                  {g.people.map(({ l, col, acc, virtual }) => (
+                    <button key={l.id} className="sc-person" onClick={() => (virtual && acc ? cx.go('accounts', acc.id) : crm.open(l.id))}>
                       <span>
                         <b>{l.name}</b> <span className="aos-muted aos-small">{l.title}</span>
                       </span>
