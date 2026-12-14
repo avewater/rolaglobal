@@ -20,7 +20,7 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: '/index.html', destination: '/', permanent: true },
-      { source: '/:page([A-Za-z0-9_-]+)\\.html', destination: '/:page', permanent: true },
+      { source: '/:page((?!google)[A-Za-z0-9_-]+)\\.html', destination: '/:page', permanent: true },
     ];
   },
   async rewrites() {
