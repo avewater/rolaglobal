@@ -57,6 +57,18 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ ok: true, id: rec.id, name });
   }
+  // Deactivate: switches the person off and clears their passkey, so they are signed out on their next click
+  // (every request re-reads the Reps row) and nothing old works if they are switched back on later.
+  // Their records stay; they drop out of Messages, the Scorecard and task lists. Admins cannot be deactivated here.
+  if (b?.action === 'deactivate') {
+    const rid = typeof b.rep === 'string' && /^rec[A-Za-z0-9]{14}$/.test(b.rep) ? b.rep : '';
+    const target = rid ? await getRecord(OS_TABLES.reps, rid) : null;
+    if (!target) return NextResponse.json({ error: 'Teammate not found.' }, { status: 404 });
+    if (rid === user.id) return NextResponse.json({ error: 'You cannot deactivate yourself.' }, { status: 400 });
+    if (str(target.fields.os_role) === 'Admin') return NextResponse.json({ error: 'Admins cannot be deactivated here. Change it in Airtable.' }, { status: 400 });
+    await updateRecord(OS_TABLES.reps, rid, { active: false, os_passkey: null, passkey_starter: false });
+    return NextResponse.json({ ok: true, name: str(target.fields.rep_name) });
+  }
   if (b?.action === 'activate') {
     const rid = typeof b.rep === 'string' && /^rec[A-Za-z0-9]{14}$/.test(b.rep) ? b.rep : '';
     if (!rid) return NextResponse.json({ error: 'Teammate not found.' }, { status: 404 });

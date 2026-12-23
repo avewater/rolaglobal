@@ -140,6 +140,19 @@ export function TeamPasskeys({ notify }: { notify: (m: string) => void }) {
       setBusy('');
     }
   };
+  const deactivate = async (m: Member) => {
+    if (!window.confirm(`Deactivate ${m.name}? They are signed out right away, their passkey stops working, and they disappear from Messages, the Scorecard and task lists. Their work stays. You can switch them back on later with a new passkey.`)) return;
+    setBusy(m.id);
+    try {
+      await api('/api/os/admin/passkeys', { action: 'deactivate', rep: m.id });
+      notify(`${m.name} is deactivated.`);
+      load();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not deactivate them.');
+    } finally {
+      setBusy('');
+    }
+  };
   const load = () => api<{ team: Member[] }>('/api/os/admin/passkeys').then((r) => setTeam(r.team)).catch(() => setTeam([]));
   useEffect(() => {
     load();
@@ -158,7 +171,7 @@ export function TeamPasskeys({ notify }: { notify: (m: string) => void }) {
     }
   };
   if (!team) return null;
-  const status = (m: Member) => (!m.active && !m.hasPasskey ? 'Not switched on: hidden from Messages and Scorecard' : !m.active ? 'Switched off' : !m.hasPasskey ? 'On the team, no passkey yet' : m.starter ? 'Starter passkey, not changed yet' : 'Set their own');
+  const status = (m: Member) => (!m.active && !m.hasPasskey ? 'Switched off: no sign-in, hidden from Messages and Scorecard' : !m.active ? 'Switched off' : !m.hasPasskey ? 'On the team, no passkey yet' : m.starter ? 'Starter passkey, not changed yet' : 'Set their own');
   return (
     <div className="aos-stack">
       <div className="aos-eyebrow">Team sign-in</div>
@@ -207,7 +220,10 @@ export function TeamPasskeys({ notify }: { notify: (m: string) => void }) {
                   {!m.active && !m.hasPasskey ? (
                     <button className="aos-ghost" disabled={!!busy} onClick={() => activate(m)}>{busy === m.id ? 'Switching on' : 'Switch on'}</button>
                   ) : (
-                    <button className="aos-btn aos-btn-sm" disabled={!!busy || !m.role} onClick={() => issue(m)}>{busy === m.id ? 'Issuing' : m.hasPasskey ? 'Reset' : 'Starter passkey'}</button>
+                    <span className="aos-row">
+                      <button className="aos-btn aos-btn-sm" disabled={!!busy || !m.role} onClick={() => issue(m)}>{busy === m.id ? 'Working' : m.hasPasskey ? 'Reset' : 'Starter passkey'}</button>
+                      {m.role !== 'Admin' && <button className="aos-ghost aos-danger" disabled={!!busy} onClick={() => deactivate(m)}>Deactivate</button>}
+                    </span>
                   )}
                 </td>
               </tr>

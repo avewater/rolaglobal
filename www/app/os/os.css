@@ -273,3 +273,6 @@ a.aos-chip { color: var(--fg); text-decoration: none; }
 .aos-send-msg { background: var(--bg); border: 1px solid var(--line); padding: 12px 14px; white-space: pre-wrap; font-size: 15px; line-height: 1.5; }
 .aos-steps { margin: 0; padding-left: 18px; }
 .aos-btn-gold { background: var(--gold-dk); border-color: var(--gold-dk); }
+
+.aos-root .aos-ghost.aos-danger { color: #a3332b; }
+.aos-root .aos-ghost.aos-danger:hover { background: #fbeceb; }
