@@ -313,6 +313,7 @@ export type Story = {
   owner_rec: string; owner_name: string; source_url: string; interview_rec: string; published_links: string; due: string;
   created_by: string; created: string;
   video_link: string; video_review: '' | 'Submitted' | 'Changes requested' | 'Approved'; review_note: string; submitted_at: string;
+  plan_status: '' | 'Draft' | 'Submitted' | 'Changes requested' | 'Approved';
 };
 export type Note = { id: string; title: string; body: string; owner_rec: string; owner_name: string; shared: boolean; pinned: boolean; folder: string; interview_rec: string; updated_at: string; created: string };
 export const LIBRARY_SOURCES = ['ROLA Report', 'Law for Athletes', 'nameimagelikeness.org'] as const;

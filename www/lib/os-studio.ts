@@ -71,6 +71,7 @@ export const readStory = (r: AirtableRecord): Story => ({
   video_review: (['Submitted', 'Changes requested', 'Approved'].includes(str(r.fields.video_review)) ? str(r.fields.video_review) : '') as Story['video_review'],
   review_note: str(r.fields.review_note),
   submitted_at: str(r.fields.submitted_at),
+  plan_status: (['Draft', 'Submitted', 'Changes requested', 'Approved'].includes(str(r.fields.plan_status)) ? str(r.fields.plan_status) : '') as Story['plan_status'],
 });
 
 export const readNote = (r: AirtableRecord): Note => ({

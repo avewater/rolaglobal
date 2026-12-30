@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './crm';
 import { Avatar, Inline } from './studio-ui';
+import { StoryPlanner } from './planner';
 import { BRANDS, FORMATS, STORY_COLORS, STORY_STAGES, type OsUser, type Story } from '@/lib/os-roles';
 
 // Story board: a canvas of stage lanes. Drag a card anywhere; the lane it lands in is its stage.
@@ -15,6 +16,7 @@ const STEP = LANE_W + GAP;
 const laneX = (i: number) => i * STEP;
 const cardX = (i: number) => laneX(i) + (LANE_W - CARD_W) / 2;
 const laneOf = (cx: number) => Math.max(0, Math.min(STORY_STAGES.length - 1, Math.floor((cx + GAP / 2) / STEP)));
+const PLAN_LABEL: Record<string, string> = { Draft: 'Plan started', Submitted: 'Plan in review', 'Changes requested': 'Plan changes asked', Approved: 'Plan approved' };
 const COLOR: Record<string, string> = { Gold: '#b8964f', Blue: '#3e6aa8', Green: '#2e7d4f', Rose: '#b0526a', Gray: '#7b8591' };
 
 type View = { x: number; y: number; z: number };
@@ -22,6 +24,7 @@ type View = { x: number; y: number; z: number };
 export function StoriesView({ user, notify }: { user: OsUser; notify: (m: string) => void }) {
   const [stories, setStories] = useState<Story[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [planning, setPlanning] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [brand, setBrand] = useState('');
   const [mine, setMine] = useState(false);
@@ -81,6 +84,8 @@ export function StoriesView({ user, notify }: { user: OsUser; notify: (m: string
   }, [stories, q, brand, mine, user.id]);
 
   const sel = stories?.find((s) => s.id === selected) ?? null;
+  const planStory = stories?.find((s) => s.id === planning) ?? null;
+  const patchStory = useCallback((s: Story) => setStories((all) => (all ?? []).map((x) => (x.id === s.id ? s : x))), []);
 
   return (
     <div className="st-board-wrap">
@@ -147,6 +152,7 @@ export function StoriesView({ user, notify }: { user: OsUser; notify: (m: string
           onApprove={(approved) => send({ action: 'approve', id: sel.id, approved })}
           onVideo={(body) => send({ ...body, id: sel.id })}
           onClaim={() => send({ action: 'claim', id: sel.id })}
+          onPlan={() => setPlanning(sel.id)}
           onDelete={async () => {
             if (!confirm('Delete this story?')) return;
             try {
@@ -159,6 +165,7 @@ export function StoriesView({ user, notify }: { user: OsUser; notify: (m: string
           }}
         />
       )}
+      {planStory && <StoryPlanner key={planStory.id} story={planStory} user={user} notify={notify} onStory={patchStory} onClose={() => setPlanning(null)} />}
     </div>
   );
 }
@@ -362,6 +369,9 @@ function StoryCard({
           ))}
           {s.guest_approved && <span className="st-ok">Approved</span>}
           {waiting && <span className="st-wait">Awaiting guest</span>}
+          {s.plan_status === 'Submitted' && <span className="st-wait">Plan in review</span>}
+          {s.plan_status === 'Changes requested' && <span className="st-bad">Plan changes</span>}
+          {s.plan_status === 'Approved' && !s.video_review && <span className="st-ok">Plan approved</span>}
           {s.video_review === 'Submitted' && <span className="st-wait">Video in review</span>}
           {s.video_review === 'Changes requested' && <span className="st-bad">Video changes</span>}
           {s.video_review === 'Approved' && s.stage !== 'Published' && <span className="st-ok">Video approved</span>}
@@ -413,7 +423,9 @@ function Inspector({
   onClaim,
   onDelete,
   onVideo,
+  onPlan,
 }: {
+  onPlan: () => void;
   onVideo: (body: Record<string, unknown>) => Promise<Story | undefined>;
   story: Story;
   user: OsUser;
@@ -442,6 +454,13 @@ function Inspector({
           ×
         </button>
       </div>
+      <button className="sp-open" onClick={onPlan}>
+        <span>
+          <b>{s.plan_status ? 'Open story plan' : 'Plan this story'}</b>
+          <span className="aos-muted aos-small">{s.plan_status ? PLAN_LABEL[s.plan_status] : 'Brief, board, shoot and review, from the 60 second template'}</span>
+        </span>
+        <span aria-hidden="true">→</span>
+      </button>
       <Inline className="st-insp-title" value={s.title} placeholder="Story title" onCommit={(title) => onSave({ title })} />
       <Inline multiline className="st-insp-summary" value={s.summary} placeholder="What’s the story? The angle, the moment, why it matters to athletes." onCommit={(summary) => onSave({ summary })} />
 
