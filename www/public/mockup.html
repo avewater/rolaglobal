@@ -89,15 +89,15 @@ body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-
 .book iframe { width:100%; height:640px; border:0; }
 /* Powered by */
 .powered { background:#000; color:#fff; padding-block:56px; }
-.powered .wrap { display:grid; grid-template-columns:200px minmax(0,1fr); gap:40px; align-items:center; max-width:960px; }
-.powered img { width:200px; height:200px; }
+.powered .wrap { display:grid; grid-template-columns:240px minmax(0,1fr); gap:40px; align-items:center; max-width:960px; }
+.powered img { width:240px; height:auto; }
 .powered h2 { font-size:28px; font-weight:700; margin:6px 0 12px; }
 .powered .eyebrow { color:var(--gold-lt); }
 .powered p { margin:0 0 10px; color:rgba(255,255,255,.82); max-width:58ch; }
 /* Footer */
 footer { background:var(--soft); border-top:1px solid var(--rule); padding-block:40px; font-size:14px; color:var(--muted); }
 footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
-@media (max-width:900px) { .get .grid { grid-template-columns:1fr; } .get .cell,.get .cell + .cell { padding:20px 0; border-left:0; } .powered .wrap { grid-template-columns:1fr; justify-items:start; } .powered img { width:140px; height:140px; } .nav-links a:not(.btn) { display:none; } }
+@media (max-width:900px) { .get .grid { grid-template-columns:1fr; } .get .cell,.get .cell + .cell { padding:20px 0; border-left:0; } .powered .wrap { grid-template-columns:1fr; justify-items:start; } .powered img { width:160px; height:auto; } .nav-links a:not(.btn) { display:none; } }
 @media (max-width:700px) { .card-form,.notice { padding:24px 18px; } .fields { grid-template-columns:1fr; } .brand span { font-size:20px; } }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
@@ -209,7 +209,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
 
   <section class="powered" aria-labelledby="pw">
     <div class="wrap">
-      <img src="/images/eversupport-logo.png" alt="Eversupport logo" width="500" height="500" loading="lazy">
+      <img src="/images/eversupport-logo.webp" alt="Eversupport logo" width="900" height="745" loading="lazy">
       <div>
         <div class="eyebrow">Powered by Eversupport</div>
         <h2 id="pw">Why this is built by Eversupport</h2>
