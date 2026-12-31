@@ -7,31 +7,31 @@
 <meta name="description" content="Answer a few questions and watch your landing page and operating system take shape. Then book a call to finalize the build.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://rolaglobal.com/evrsprt">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root {
-  --bg:#000; --text:#f4efe4; --muted:#a29b8c; --faint:#6f695d;
-  --surface:rgba(255,244,220,.045); --surface-2:rgba(255,244,220,.08); --line:rgba(255,244,220,.13);
-  --gold-hi:#f6dc92; --gold:#d4a547; --gold-lo:#8a6420; --err:#ff9a8a;
+  --bg:#fff; --text:#17140d; --muted:#5c564a; --faint:#7a7466;
+  --surface:rgba(23,20,13,.03); --surface-2:rgba(23,20,13,.055); --line:rgba(23,20,13,.13);
+  --gold-hi:#7d5a14; --gold:#a8791c; --gold-lo:#8a6420; --err:#b3261e;
   --sans:'Sora',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
-  color-scheme:dark;
+  color-scheme:light;
 }
 *,*::before,*::after { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 body { margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(900px 520px at 78% -8%, rgba(212,165,71,.16), transparent 62%), radial-gradient(700px 480px at -10% 40%, rgba(212,165,71,.06), transparent 60%); background-repeat:no-repeat; }
+  background-image:radial-gradient(900px 520px at 78% -8%, rgba(212,165,71,.14), transparent 62%), radial-gradient(700px 480px at -10% 40%, rgba(212,165,71,.05), transparent 60%); background-repeat:no-repeat; }
 a { color:inherit; } img { max-width:100%; display:block; }
 [hidden] { display:none !important; }
 :focus-visible { outline:2px solid var(--gold-hi); outline-offset:3px; }
 .wrap { max-width:1280px; margin:0 auto; padding:0 max(24px,env(safe-area-inset-left,0px)); }
 
 /* Header */
-.top { position:sticky; top:0; z-index:20; background:rgba(0,0,0,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+.top { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
 .top .wrap { display:flex; align-items:center; justify-content:space-between; height:68px; gap:16px; }
 .mark { display:flex; align-items:center; gap:12px; text-decoration:none; }
 .mark img { height:38px; width:auto; }
@@ -83,7 +83,7 @@ input:focus,textarea:focus { outline:none; border-color:var(--gold); background:
 
 /* Workbench */
 .bench { position:sticky; top:92px; display:grid; gap:14px; }
-.win { border:1px solid var(--line); border-radius:16px; background:linear-gradient(180deg,rgba(255,244,220,.06),rgba(255,244,220,.025)); overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.5); }
+.win { border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:0 24px 60px rgba(23,20,13,.10), 0 2px 6px rgba(23,20,13,.05); }
 .tabs { display:flex; align-items:center; border-bottom:1px solid var(--line); padding:0 6px 0 8px; }
 .tab { font:500 14px var(--sans); color:var(--muted); background:none; border:0; padding:14px 14px 12px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
 .tab:hover { color:var(--text); }
@@ -94,10 +94,10 @@ input:focus,textarea:focus { outline:none; border-color:var(--gold); background:
 /* page wireframe */
 .wf { display:grid; gap:22px; }
 .wf-nav { display:flex; align-items:center; gap:14px; }
-.wf-logo { width:26px; height:26px; border-radius:7px; background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo)); }
-.bar { height:7px; border-radius:4px; background:rgba(255,244,220,.14); }
+.wf-logo { width:26px; height:26px; border-radius:7px; background:linear-gradient(180deg,#f6dc92,#b88a2c); }
+.bar { height:7px; border-radius:4px; background:rgba(23,20,13,.10); }
 .wf-nav .bar { width:46px; } .wf-nav .push { margin-left:auto; }
-.wf-cta { padding:6px 12px; border-radius:7px; background:rgba(212,165,71,.2); color:var(--gold-hi); font-size:12px; font-weight:600; }
+.wf-cta { padding:6px 12px; border-radius:7px; background:rgba(212,165,71,.22); color:var(--gold-hi); font-size:12px; font-weight:600; }
 .wf-hero { display:grid; gap:12px; padding:26px 4px 10px; }
 .wf-tag { justify-self:start; font:400 12px var(--mono); color:var(--gold); border:1px solid rgba(212,165,71,.4); padding:3px 9px; border-radius:6px; }
 .wf-h { margin:0; font-size:26px; line-height:1.15; letter-spacing:-.02em; font-weight:700; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
