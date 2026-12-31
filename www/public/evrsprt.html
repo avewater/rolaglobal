@@ -61,6 +61,8 @@ body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-
 .card-form { display:grid; gap:34px; }
 .q { display:grid; gap:12px; border:0; padding:0; margin:0; min-width:0; }
 .q legend,.q > label.qt { font-family:var(--serif); font-weight:600; font-size:21px; line-height:1.25; padding:0; margin-bottom:4px; }
+.block { display:grid; gap:28px; }
+.blk { font:700 13px var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--gold); padding-bottom:10px; border-bottom:1px solid var(--rule); }
 .hint { font-size:15px; color:var(--muted); margin:-4px 0 4px; }
 .opt { color:var(--muted); font-family:var(--sans); font-weight:400; font-size:15px; }
 .pills { display:flex; flex-wrap:wrap; gap:8px; }
@@ -122,7 +124,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
       <div class="eyebrow">ROLA · <b>Powered by Eversupport</b></div>
       <h1 id="t">See your landing page and operating system before you build anything</h1>
       <p>Busy founders, coaches, clinics and athlete-run businesses rarely have time to scope a system. Answer a few questions and we will prepare a mockup of your landing page and the operating system behind it, then walk you through it on a call.</p>
-      <a class="btn btn-solid" href="#start">Start the questions</a>
+      <a class="btn btn-solid" href="#start">Get your free mockup</a>
     </div>
   </section>
 
@@ -138,68 +140,65 @@ footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
 
   <section class="form-body" id="start">
     <div class="wrap">
-      <div class="steps" id="steps" aria-label="Progress"><span id="st1" aria-current="step">1 · Your business</span><span>/</span><span id="st2">2 · Contact</span><span>/</span><span id="st3">3 · Book your walkthrough</span></div>
-
       <form class="card-form" id="screen1" novalidate>
-        <fieldset class="q">
-          <legend>What best describes you?</legend>
-          <div class="pills" id="typePills"></div>
-        </fieldset>
-        <div class="q">
-          <label class="qt" for="sell">What do you sell, in a sentence or two?</label>
-          <textarea id="sell" maxlength="400"></textarea>
+        <div class="block">
+          <h2 class="blk">Your details</h2>
+          <div class="fields">
+            <div class="field"><label for="name">Name</label><input id="name" autocomplete="name" required></div>
+            <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+            <div class="field full"><label for="phone">Phone <span class="opt">(optional)</span></label><input id="phone" type="tel" autocomplete="tel"></div>
+            <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="c_email"><span>I agree that Eversupport may email me about my mockup and my call.</span></label>
+            <label class="check" id="smsRow" hidden><input type="checkbox" id="c_sms"><span>Optional: text me appointment reminders and follow-ups. Message and data rates may apply. Reply STOP to opt out.</span></label>
+          </div>
         </div>
-        <div class="q">
-          <label class="qt" for="customer">Who is your ideal customer?</label>
-          <input class="text" id="customer" maxlength="200">
+
+        <div class="block">
+          <h2 class="blk">About your business</h2>
+          <fieldset class="q">
+            <legend>What best describes you?</legend>
+            <div class="pills" id="typePills"></div>
+          </fieldset>
+          <div class="q">
+            <label class="qt" for="sell">What do you sell, in a sentence or two?</label>
+            <textarea id="sell" maxlength="400"></textarea>
+          </div>
+          <div class="q">
+            <label class="qt" for="customer">Who is your ideal customer?</label>
+            <input class="text" id="customer" maxlength="200">
+          </div>
+          <fieldset class="q">
+            <legend>How do customers find you today? <span class="opt">(choose any)</span></legend>
+            <div class="pills" id="foundPills"></div>
+          </fieldset>
+          <fieldset class="q">
+            <legend>What takes up most of your week? <span class="opt">(choose any)</span></legend>
+            <div class="pills" id="weekPills"></div>
+          </fieldset>
+          <fieldset class="q">
+            <legend>Where is your online presence now?</legend>
+            <div class="pills" id="presencePills"></div>
+          </fieldset>
+          <div class="q">
+            <label class="qt" for="feature">If your system could do one thing nobody else's does, what would it be? <span class="opt">(optional)</span></label>
+            <p class="hint">This becomes the custom feature in your mockup.</p>
+            <textarea id="feature" maxlength="400"></textarea>
+          </div>
         </div>
-        <fieldset class="q">
-          <legend>How do customers find you today? <span class="opt">(choose any)</span></legend>
-          <div class="pills" id="foundPills"></div>
-        </fieldset>
-        <fieldset class="q">
-          <legend>What takes up most of your week? <span class="opt">(choose any)</span></legend>
-          <div class="pills" id="weekPills"></div>
-        </fieldset>
-        <fieldset class="q">
-          <legend>Where is your online presence now?</legend>
-          <div class="pills" id="presencePills"></div>
-        </fieldset>
-        <div class="q">
-          <label class="qt" for="feature">If your system could do one thing nobody else's does, what would it be? <span class="opt">(optional)</span></label>
-          <p class="hint">This becomes the custom feature in your mockup.</p>
-          <textarea id="feature" maxlength="400"></textarea>
-        </div>
+
+        <p class="privacy">Your answers go to Eversupport, which prepares your mockup. They are not shared with ROLA's research or education programs and are not sold.</p>
         <p class="err" id="err1" role="alert" hidden></p>
         <div class="actions">
           <p class="privacy">About 5 minutes. No payment details are asked for.</p>
-          <button class="btn btn-solid" type="submit">Continue</button>
-        </div>
-      </form>
-
-      <form class="card-form" id="screen2" novalidate hidden>
-        <div class="fields">
-          <div class="field full"><label for="name">Full name</label><input id="name" autocomplete="name" required></div>
-          <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
-          <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel" required></div>
-          <div class="field full"><label for="biz">Business name <span class="opt">(optional)</span></label><input id="biz" autocomplete="organization"></div>
-          <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
-        </div>
-        <div class="checks">
-          <label class="check"><input type="checkbox" id="c_email"><span>I agree that Eversupport may email me about my mockup and my walkthrough call.</span></label>
-          <label class="check"><input type="checkbox" id="c_sms"><span>Optional: text me appointment reminders and follow-ups. Message and data rates may apply. Reply STOP to opt out.</span></label>
-        </div>
-        <p class="privacy">Your answers go to Eversupport, which prepares your mockup. They are not shared with ROLA's research or education programs and are not sold.</p>
-        <p class="err" id="err2" role="alert" hidden></p>
-        <div class="actions">
-          <button class="back" type="button" id="back2">Back</button>
-          <button class="btn btn-solid" type="submit" id="next2">Continue to booking</button>
+          <button class="btn btn-solid" type="submit" id="next1">Get my free mockup</button>
         </div>
       </form>
 
       <div class="notice" id="screen3" hidden>
-        <h2>Your mockup is being prepared.</h2>
-        <p>Pick a time for your evrsprt walkthrough and we will walk you through it. If you cannot book now, we will email it within 2 business days and you can book a walkthrough from there.</p>
+        <h2>Your mockup is on its way.</h2>
+        <p>To finalize your operating system and free landing page, book a call to ensure quality of build.</p>
         <div id="book"></div>
       </div>
     </div>
@@ -248,56 +247,66 @@ footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
   pills('weekPills', WEEK, 'week', true);
   pills('presencePills', PRES, 'presence', false);
 
-  var s1 = document.getElementById('screen1'), s2 = document.getElementById('screen2'), s3 = document.getElementById('screen3');
-  var data = {};
+  var s1 = document.getElementById('screen1'), s3 = document.getElementById('screen3');
   if (!ENDPOINT) document.getElementById('previewBanner').hidden = false;
 
   function vals(name) { return Array.prototype.map.call(document.querySelectorAll('input[name=' + name + ']:checked'), function (x) { return x.value; }); }
-  function show(n) {
-    s1.hidden = n !== 1; s2.hidden = n !== 2; s3.hidden = n !== 3;
-    ['st1', 'st2', 'st3'].forEach(function (id, i) { var e = document.getElementById(id); if (i + 1 === n) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); });
-    document.getElementById('start').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
   function err(id, msg) { var e = document.getElementById(id); e.textContent = msg; e.hidden = !msg; }
+  function g(id) { return document.getElementById(id); }
+  var emailOk = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); };
+  var hasPhone = function () { return g('phone').value.replace(/\D/g, '').length >= 10; };
+
+  // Text-reminder consent only appears once a phone number is entered.
+  g('phone').addEventListener('input', function () { g('smsRow').hidden = !hasPhone(); if (!hasPhone()) g('c_sms').checked = false; });
+
+  function contact() {
+    return { name: g('name').value.trim(), email: g('email').value.trim(), phone: g('phone').value.trim(),
+      consent_email: g('c_email').checked, consent_sms: hasPhone() && g('c_sms').checked,
+      source: location.search.slice(1) || 'direct', submitted_at: new Date().toISOString() };
+  }
+  function send(body) {
+    if (!ENDPOINT) return Promise.resolve();
+    return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(); });
+  }
+
+  // Save the contact details as soon as they are complete, so a lead is kept even if the questions are not finished.
+  var early = false;
+  function maybeEarly() {
+    var c = contact();
+    if (early || !c.name || !emailOk(c.email) || !c.consent_email || g('website').value) return;
+    early = true;
+    send(Object.assign({ stage: 'contact_only' }, c)).catch(function () { early = false; });
+  }
+  ['email', 'name'].forEach(function (id) { g(id).addEventListener('blur', maybeEarly); });
+  g('c_email').addEventListener('change', maybeEarly);
 
   s1.addEventListener('submit', function (e) {
     e.preventDefault();
-    var type = vals('type')[0], sell = document.getElementById('sell').value.trim();
+    var c = contact();
+    if (!c.name) return err('err1', 'Enter your name.');
+    if (!emailOk(c.email)) return err('err1', 'Enter a valid email.');
+    if (g('phone').value.trim() && !hasPhone()) return err('err1', 'Enter a phone number with area code, or leave it blank.');
+    if (!c.consent_email) return err('err1', 'Please agree to email contact so we can send your mockup.');
+    var type = vals('type')[0], sell = g('sell').value.trim();
     if (!type) return err('err1', 'Choose what best describes you.');
     if (!sell) return err('err1', 'Tell us briefly what you sell.');
     var pres = vals('presence')[0];
     if (!pres) return err('err1', 'Choose where your online presence is now.');
     err('err1', '');
-    data = { business_type: type, sells: sell, customer: document.getElementById('customer').value.trim(),
-      found_by: vals('found'), week: vals('week'), presence: pres, feature: document.getElementById('feature').value.trim() };
-    show(2);
-  });
-  document.getElementById('back2').addEventListener('click', function () { show(1); });
-
-  s2.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = document.getElementById('name').value.trim(), email = document.getElementById('email').value.trim(), phone = document.getElementById('phone').value.trim();
-    if (!name) return err('err2', 'Enter your name.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('err2', 'Enter a valid email.');
-    if (phone.replace(/\D/g, '').length < 10) return err('err2', 'Enter a phone number with area code.');
-    if (!document.getElementById('c_email').checked) return err('err2', 'Please agree to email contact so we can send your mockup.');
-    err('err2', '');
-    if (document.getElementById('website').value) { show(3); return; }
-    var body = Object.assign({}, data, { name: name, email: email, phone: phone, business: document.getElementById('biz').value.trim(),
-      consent_email: true, consent_sms: document.getElementById('c_sms').checked, source: location.search.slice(1) || 'direct', submitted_at: new Date().toISOString() });
-    var btn = document.getElementById('next2'); btn.disabled = true;
-    var done = function () { btn.disabled = false; renderBooking(); show(3); };
-    if (!ENDPOINT) { done(); return; }
-    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { if (!r.ok) throw new Error(); done(); })
-      .catch(function () { btn.disabled = false; err('err2', 'Something went wrong. Please try again.'); });
+    var done = function () { g('next1').disabled = false; renderBooking(); s1.hidden = true; s3.hidden = false; g('start').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    if (g('website').value) { done(); return; }
+    var body = Object.assign({ stage: 'complete', business_type: type, sells: sell, customer: g('customer').value.trim(),
+      found_by: vals('found'), week: vals('week'), presence: pres, feature: g('feature').value.trim() }, c);
+    g('next1').disabled = true;
+    send(body).then(done).catch(function () { g('next1').disabled = false; err('err1', 'Something went wrong. Please try again.'); });
   });
 
   function renderBooking() {
     var b = document.getElementById('book'); b.textContent = '';
     if (!BOOKING_URL) return;
     var a = document.createElement('a'); a.className = 'btn btn-solid'; a.href = BOOKING_URL; a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = 'Book your evrsprt walkthrough'; b.appendChild(a);
+    a.textContent = 'Book your evrsprt call'; b.appendChild(a);
   }
 })();
 </script>
