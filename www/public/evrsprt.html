@@ -3,260 +3,333 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Free Landing Page and Operating System Mockup | ROLA</title>
-<meta name="description" content="Answer a few questions and get a free mockup of your landing page and operating system, then walk through it with us on a call.">
+<title>evrsprt: free landing page and operating system mockup</title>
+<meta name="description" content="Answer a few questions and watch your landing page and operating system take shape. Then book a call to finalize the build.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://rolaglobal.com/evrsprt">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root { --bg:#fff; --ink:#0b1b2b; --muted:#56616e; --rule:#dde2e8; --soft:#f4f6f8; --navy:#0b1b2b; --gold:#8a6d2f; --gold-lt:#d3b579;
-  --serif:'Source Serif 4',Georgia,'Times New Roman',serif; --sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif; color-scheme:light; }
+:root {
+  --bg:#000; --text:#f4efe4; --muted:#a29b8c; --faint:#6f695d;
+  --surface:rgba(255,244,220,.045); --surface-2:rgba(255,244,220,.08); --line:rgba(255,244,220,.13);
+  --gold-hi:#f6dc92; --gold:#d4a547; --gold-lo:#8a6420; --err:#ff9a8a;
+  --sans:'Sora',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
 *,*::before,*::after { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
-body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+body { margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 520px at 78% -8%, rgba(212,165,71,.16), transparent 62%), radial-gradient(700px 480px at -10% 40%, rgba(212,165,71,.06), transparent 60%); background-repeat:no-repeat; }
 a { color:inherit; } img { max-width:100%; display:block; }
-:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
 [hidden] { display:none !important; }
-.wrap { max-width:1240px; margin:0 auto; padding-left:max(20px,env(safe-area-inset-left,0px)); padding-right:max(20px,env(safe-area-inset-right,0px)); }
-h1,h2,h3 { font-family:var(--serif); font-weight:600; line-height:1.15; margin:0; text-wrap:balance; letter-spacing:-0.005em; }
-.eyebrow { font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-.btn { display:inline-flex; align-items:center; gap:8px; padding:14px 22px; font:600 15px var(--sans); text-decoration:none; border:1px solid transparent; border-radius:0; cursor:pointer; }
-.btn-solid { background:var(--ink); color:#fff; } .btn-solid:hover { background:#1c3550; }
-.btn-outline { border-color:var(--ink); color:var(--ink); background:#fff; } .btn-outline:hover { background:#eef1f4; }
-/* Nav */
-.nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:20; background:#fff; border-bottom:1px solid var(--rule); }
-body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:30; background:#fff; }
-.nav .wrap { display:flex; align-items:center; justify-content:space-between; gap:20px; height:72px; }
-.brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
-.brand img { height:34px; width:auto; }
-.brand span { font-family:var(--serif); font-weight:600; font-size:24px; letter-spacing:.06em; }
-.nav-links { display:flex; align-items:center; gap:28px; font-size:15px; }
-.nav-links a { text-decoration:none; } .nav-links a:not(.btn):hover { color:var(--gold); }
-/* Preview banner */
-.preview { background:#fff4d6; border-bottom:1px solid #e8d49a; color:#5b4608; font-size:14px; padding:10px 0; text-align:center; }
-/* Head */
-.head { padding-block:72px 40px; }
-.head .wrap { display:grid; justify-items:center; text-align:center; gap:18px; }
-.head h1 { font-size:clamp(34px,4.6vw,56px); font-weight:700; max-width:20ch; }
-.head p { margin:0; max-width:60ch; color:var(--muted); font-size:18px; }
-.head .eyebrow b { color:var(--gold); font-weight:700; }
-/* What you get */
-.get { padding-block:8px 48px; }
-.get .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:2px solid var(--ink); }
-.get .cell { padding:24px 24px 24px 0; border-bottom:1px solid var(--rule); }
-.get .cell + .cell { padding-left:24px; border-left:1px solid var(--rule); }
-.get .num { font:600 13px var(--sans); letter-spacing:.12em; color:var(--gold); }
-.get h3 { font-size:21px; margin:8px 0 8px; font-weight:700; }
-.get p { margin:0; color:var(--muted); font-size:16px; }
+:focus-visible { outline:2px solid var(--gold-hi); outline-offset:3px; }
+.wrap { max-width:1280px; margin:0 auto; padding:0 max(24px,env(safe-area-inset-left,0px)); }
+
+/* Header */
+.top { position:sticky; top:0; z-index:20; background:rgba(0,0,0,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+.top .wrap { display:flex; align-items:center; justify-content:space-between; height:68px; gap:16px; }
+.mark { display:flex; align-items:center; gap:12px; text-decoration:none; }
+.mark img { height:38px; width:auto; }
+.mark b { font-weight:600; font-size:20px; letter-spacing:.04em; }
+.top-r { display:flex; align-items:center; gap:22px; font-size:14px; color:var(--muted); }
+.top-r a { text-decoration:none; } .top-r a:hover { color:var(--text); }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 22px; font:600 15px var(--sans); border:0; border-radius:10px; cursor:pointer; text-decoration:none; transition:transform .12s, box-shadow .12s, background .12s; }
+.btn-gold { color:#1a1304; background:linear-gradient(180deg,#f6dc92,#cf9d38); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 8px 28px rgba(212,165,71,.22); }
+.btn-gold:hover { transform:translateY(-1px); box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 12px 34px rgba(212,165,71,.32); }
+.btn-gold:disabled { opacity:.6; cursor:default; transform:none; }
+.btn-sm { padding:9px 16px; font-size:14px; }
+.preview { background:rgba(212,165,71,.12); border-bottom:1px solid rgba(212,165,71,.35); color:var(--gold-hi); font-size:13px; text-align:center; padding:8px 16px; }
+
+/* Layout */
+.stage { display:grid; grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:64px; padding-block:56px 80px; align-items:start; }
+.lead h1 { font-size:clamp(32px,4.2vw,52px); line-height:1.08; letter-spacing:-.025em; font-weight:700; margin:0 0 18px; text-wrap:balance; }
+.lead > p { margin:0 0 36px; color:var(--muted); font-size:17px; max-width:48ch; }
+
 /* Form */
-.steps { display:flex; gap:10px; justify-content:center; font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:24px; flex-wrap:wrap; }
-.steps span[aria-current="step"] { color:var(--ink); }
-.steps span[aria-current="step"]::before { content:""; display:inline-block; width:8px; height:8px; background:var(--gold); margin-right:8px; vertical-align:1px; }
-.form-body { padding-block:16px 88px; }
-.card-form,.notice { max-width:820px; margin:0 auto; border:1px solid var(--rule); padding:40px; background:#fff; }
-.card-form { display:grid; gap:34px; }
-.q { display:grid; gap:12px; border:0; padding:0; margin:0; min-width:0; }
-.q legend,.q > label.qt { font-family:var(--serif); font-weight:600; font-size:21px; line-height:1.25; padding:0; margin-bottom:4px; }
-.block { display:grid; gap:28px; }
-.blk { font:700 13px var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--gold); padding-bottom:10px; border-bottom:1px solid var(--rule); }
-.hint { font-size:15px; color:var(--muted); margin:-4px 0 4px; }
-.opt { color:var(--muted); font-family:var(--sans); font-weight:400; font-size:15px; }
+.form { display:grid; gap:36px; }
+.grp { display:grid; gap:20px; }
+.grp > h2 { margin:0; font-size:15px; font-weight:600; color:var(--gold-hi); letter-spacing:.01em; padding-bottom:12px; border-bottom:1px solid var(--line); }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.field { display:grid; gap:7px; min-width:0; }
+.field label,.q > label.qt,.q legend { font-size:14px; font-weight:500; color:var(--text); padding:0; }
+.opt { color:var(--faint); font-weight:400; }
+input[type=text],input[type=email],input[type=tel],input:not([type]),textarea { font:15px var(--sans); color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:13px 14px; width:100%; transition:border-color .12s, background .12s; }
+textarea { min-height:88px; resize:vertical; line-height:1.5; }
+input::placeholder,textarea::placeholder { color:var(--faint); }
+input:focus,textarea:focus { outline:none; border-color:var(--gold); background:var(--surface-2); box-shadow:0 0 0 3px rgba(212,165,71,.18); }
+.q { display:grid; gap:10px; border:0; padding:0; margin:0; min-width:0; }
+.hint { margin:-4px 0 0; color:var(--faint); font-size:13px; }
 .pills { display:flex; flex-wrap:wrap; gap:8px; }
 .pill input { position:absolute; opacity:0; pointer-events:none; }
-.pill span { display:inline-block; padding:10px 16px; border:1px solid var(--rule); font-size:15px; cursor:pointer; background:#fff; transition:background .15s,border-color .15s; }
-.pill span:hover { border-color:var(--ink); }
-.pill input:checked + span { background:var(--ink); border-color:var(--ink); color:#fff; }
-.pill input:focus-visible + span { outline:2px solid var(--gold); outline-offset:2px; }
-.fields { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-.field { display:grid; gap:6px; min-width:0; } .field.full { grid-column:1 / -1; }
-.field label { font-size:14px; font-weight:600; }
-.field input,.field select,.field textarea,.q textarea,.q input.text { font:16px var(--sans); color:var(--ink); background:#fff; border:1px solid #cfd5dc; padding:12px 14px; width:100%; border-radius:0; }
-.q textarea,.field textarea { min-height:84px; resize:vertical; }
-.field input:focus,.field select:focus,.field textarea:focus,.q textarea:focus,.q input.text:focus { outline:2px solid var(--gold); outline-offset:0; border-color:var(--ink); }
+.pill span { display:inline-block; padding:8px 14px; border:1px solid var(--line); border-radius:999px; font-size:14px; cursor:pointer; background:var(--surface); color:var(--muted); transition:all .12s; }
+.pill span:hover { border-color:rgba(212,165,71,.6); color:var(--text); }
+.pill input:checked + span { background:rgba(212,165,71,.16); border-color:var(--gold); color:var(--gold-hi); }
+.pill input:focus-visible + span { outline:2px solid var(--gold-hi); outline-offset:2px; }
 .checks { display:grid; gap:12px; }
-.check { display:flex; gap:12px; align-items:flex-start; font-size:15px; color:var(--ink); }
-.check input { width:18px; height:18px; margin-top:3px; accent-color:var(--ink); flex:none; }
-.actions { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; border-top:1px solid var(--rule); padding-top:24px; }
-.actions .back { background:none; border:0; font:600 15px var(--sans); color:var(--muted); cursor:pointer; padding:0; } .actions .back:hover { color:var(--ink); }
-.err { color:#b3261e; font-size:15px; margin:0; }
-.privacy { font-size:14px; color:var(--muted); margin:0; max-width:52ch; }
+.check { display:flex; gap:12px; align-items:flex-start; font-size:14px; color:var(--muted); cursor:pointer; }
+.check input { width:18px; height:18px; margin-top:2px; accent-color:var(--gold); flex:none; }
+.note { margin:0; font-size:13px; color:var(--faint); max-width:56ch; }
+.err { margin:0; color:var(--err); font-size:14px; }
+.submit { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
 .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
-.notice { text-align:center; display:grid; gap:16px; justify-items:center; }
-.notice h2 { font-size:30px; font-weight:700; } .notice p { margin:0; color:var(--muted); max-width:56ch; }
-/* Powered by */
-.powered { background:#000; color:#fff; padding-block:56px; }
-.powered .wrap { display:grid; grid-template-columns:240px minmax(0,1fr); gap:40px; align-items:center; max-width:960px; }
-.powered img { width:240px; height:auto; }
-.powered h2 { font-size:28px; font-weight:700; margin:6px 0 12px; }
-.powered .eyebrow { color:var(--gold-lt); }
-.powered p { margin:0 0 10px; color:rgba(255,255,255,.82); max-width:58ch; }
+.done { display:grid; gap:16px; justify-items:start; padding:32px; border:1px solid var(--line); border-radius:16px; background:var(--surface); }
+.done h2 { margin:0; font-size:26px; letter-spacing:-.015em; }
+.done p { margin:0; color:var(--muted); max-width:46ch; }
+
+/* Workbench */
+.bench { position:sticky; top:92px; display:grid; gap:14px; }
+.win { border:1px solid var(--line); border-radius:16px; background:linear-gradient(180deg,rgba(255,244,220,.06),rgba(255,244,220,.025)); overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.5); }
+.tabs { display:flex; align-items:center; border-bottom:1px solid var(--line); padding:0 6px 0 8px; }
+.tab { font:500 14px var(--sans); color:var(--muted); background:none; border:0; padding:14px 14px 12px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+.tab:hover { color:var(--text); }
+.tab[aria-selected=true] { color:var(--gold-hi); border-bottom-color:var(--gold); }
+.path { margin-left:auto; font:400 12px var(--mono); color:var(--faint); padding-right:12px; }
+.pane { padding:22px; min-height:460px; }
+.ph { color:var(--faint); }
+/* page wireframe */
+.wf { display:grid; gap:22px; }
+.wf-nav { display:flex; align-items:center; gap:14px; }
+.wf-logo { width:26px; height:26px; border-radius:7px; background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo)); }
+.bar { height:7px; border-radius:4px; background:rgba(255,244,220,.14); }
+.wf-nav .bar { width:46px; } .wf-nav .push { margin-left:auto; }
+.wf-cta { padding:6px 12px; border-radius:7px; background:rgba(212,165,71,.2); color:var(--gold-hi); font-size:12px; font-weight:600; }
+.wf-hero { display:grid; gap:12px; padding:26px 4px 10px; }
+.wf-tag { justify-self:start; font:400 12px var(--mono); color:var(--gold); border:1px solid rgba(212,165,71,.4); padding:3px 9px; border-radius:6px; }
+.wf-h { margin:0; font-size:26px; line-height:1.15; letter-spacing:-.02em; font-weight:700; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.wf-p { margin:0; color:var(--muted); font-size:14px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.wf-btns { display:flex; gap:10px; margin-top:4px; }
+.wf-btn { padding:9px 16px; border-radius:8px; background:linear-gradient(180deg,#f6dc92,#cf9d38); color:#1a1304; font-size:13px; font-weight:600; }
+.wf-btn.ghost { background:none; border:1px solid var(--line); color:var(--muted); }
+.wf-ch { display:flex; flex-wrap:wrap; gap:6px; min-height:24px; }
+.chip { font:400 12px var(--mono); color:var(--muted); border:1px solid var(--line); padding:3px 9px; border-radius:6px; }
+.wf-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.wf-card { border:1px solid var(--line); border-radius:10px; padding:14px; display:grid; gap:8px; }
+.wf-card .bar:nth-child(2) { width:70%; } .wf-card .bar:nth-child(3) { width:45%; }
+/* system */
+.sys { display:grid; gap:20px; }
+.sys h3 { margin:0 0 10px; font-size:13px; font-weight:600; color:var(--muted); }
+.flow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font:400 12px var(--mono); }
+.flow span { border:1px solid var(--line); border-radius:6px; padding:5px 10px; color:var(--text); }
+.flow i { color:var(--gold); font-style:normal; }
+.kan { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.col { border:1px solid var(--line); border-radius:10px; padding:10px; display:grid; gap:8px; align-content:start; min-height:120px; }
+.col b { font-size:12px; font-weight:600; color:var(--muted); }
+.col .bar { height:30px; border-radius:7px; }
+.autos { display:grid; gap:8px; min-height:30px; }
+.auto { display:flex; align-items:center; gap:10px; font-size:14px; }
+.auto::before { content:""; width:26px; height:14px; border-radius:8px; background:var(--gold); box-shadow:inset -10px 0 0 rgba(0,0,0,.28); flex:none; }
+.custom { border:1px dashed rgba(212,165,71,.55); border-radius:12px; padding:14px 16px; background:rgba(212,165,71,.06); }
+.custom b { display:block; font-size:12px; color:var(--gold); margin-bottom:4px; font-weight:600; }
+.custom p { margin:0; font-size:14px; overflow-wrap:anywhere; }
+/* spec */
+.spec { margin:0; font:400 13px/1.7 var(--mono); color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+.spec .k { color:var(--gold-hi); }
+/* log */
+.log { list-style:none; margin:0; padding:14px 18px; border:1px solid var(--line); border-radius:14px; background:var(--surface); display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.log li { display:grid; gap:3px; font-size:13px; color:var(--faint); }
+.log li b { font-weight:500; color:var(--muted); display:flex; align-items:center; gap:8px; }
+.log li b::before { content:""; width:8px; height:8px; border-radius:50%; border:1px solid var(--faint); flex:none; }
+.log li small { font:400 11px var(--mono); }
+.log li[data-s=done] b { color:var(--text); } .log li[data-s=done] b::before { background:var(--gold); border-color:var(--gold); box-shadow:0 0 10px rgba(212,165,71,.6); }
+.log li[data-s=done] small { color:var(--gold); }
+
 /* Footer */
-footer { background:var(--soft); border-top:1px solid var(--rule); padding-block:40px; font-size:14px; color:var(--muted); }
-footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
-@media (max-width:900px) { .get .grid { grid-template-columns:1fr; } .get .cell,.get .cell + .cell { padding:20px 0; border-left:0; } .powered .wrap { grid-template-columns:1fr; justify-items:start; } .powered img { width:160px; height:auto; } .nav-links a:not(.btn) { display:none; } }
-@media (max-width:700px) { .card-form,.notice { padding:24px 18px; } .fields { grid-template-columns:1fr; } .brand span { font-size:20px; } }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+.foot { border-top:1px solid var(--line); padding-block:36px 48px; color:var(--faint); font-size:13px; }
+.foot .wrap { display:grid; gap:8px; max-width:1280px; }
+.foot p { margin:0; max-width:80ch; }
+.foot a { color:var(--muted); }
+
+@media (max-width:1020px) { .stage { grid-template-columns:1fr; gap:48px; padding-block:40px 64px; } .bench { position:static; } .top-r a.t { display:none; } }
+@media (max-width:620px) { .row2 { grid-template-columns:1fr; } .pane { padding:16px; min-height:0; } .wf-cards { grid-template-columns:1fr; } .kan { grid-template-columns:1fr; } .log { grid-template-columns:1fr 1fr; } .path { display:none; } .mark b { font-size:18px; } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .btn,.pill span,input,textarea { transition:none; } }
 </style>
 </head>
 <body>
 
-<header class="nav">
+<header class="top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="ROLA home"><img src="/images/rola-mark.png" alt="ROLA logo" width="337" height="290"><span>ROLA</span></a>
-    <nav class="nav-links" aria-label="Main">
-      <a href="/rola-report">The ROLA Report</a>
-      <a href="/what-we-build">What We Build</a>
-      <a href="/about">About</a>
-      <a class="btn btn-solid" href="#start">Get your free mockup</a>
-    </nav>
+    <a class="mark" href="/evrsprt" aria-label="evrsprt home"><img src="/images/eversupport-logo.webp" alt="" width="900" height="745"><b>evrsprt</b></a>
+    <div class="top-r">
+      <a class="t" href="/">Introduced by ROLA</a>
+      <a class="btn btn-gold btn-sm" href="#start">Get your mockup</a>
+    </div>
   </div>
 </header>
-
 <div class="preview" id="previewBanner" hidden>Preview: answers are not being saved or sent yet.</div>
 
 <main>
-  <section class="head" aria-labelledby="t">
-    <div class="wrap">
-      <div class="eyebrow">ROLA · <b>Powered by Eversupport</b></div>
-      <h1 id="t">See your landing page and operating system before you build anything</h1>
-      <p>Busy founders, coaches, clinics and athlete-run businesses rarely have time to scope a system. Answer a few questions and we will prepare a mockup of your landing page and the operating system behind it, then walk you through it on a call.</p>
-      <a class="btn btn-solid" href="#start">Get your free mockup</a>
-    </div>
-  </section>
+  <div class="wrap stage" id="start">
+    <section class="lead" aria-labelledby="t">
+      <h1 id="t">See your landing page and operating system before anything gets built.</h1>
+      <p>Tell us who you are and what you sell. The live mockup fills in as you answer, and we turn it into a full version you can walk through with us on a call.</p>
 
-  <section class="get" aria-label="What you get">
-    <div class="wrap">
-      <div class="grid">
-        <div class="cell"><div class="num">01</div><h3>A landing page mockup</h3><p>A wireframe and a visual mockup of the page built around what you sell and who you serve.</p></div>
-        <div class="cell"><div class="num">02</div><h3>An operating system map</h3><p>How leads come in, how you track them in a simple CRM, and one feature designed around what makes your business different.</p></div>
-        <div class="cell"><div class="num">03</div><h3>A walkthrough call</h3><p>We review the mockup with you live and tell you plainly whether we are the right team to build it. If we are not, we will point you to someone who is.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="form-body" id="start">
-    <div class="wrap">
-      <form class="card-form" id="screen1" novalidate>
-        <div class="block">
-          <h2 class="blk">Your details</h2>
-          <div class="fields">
+      <form class="form" id="screen1" novalidate>
+        <div class="grp">
+          <h2>Your details</h2>
+          <div class="row2">
             <div class="field"><label for="name">Name</label><input id="name" autocomplete="name" required></div>
             <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
-            <div class="field full"><label for="phone">Phone <span class="opt">(optional)</span></label><input id="phone" type="tel" autocomplete="tel"></div>
-            <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
           </div>
+          <div class="field"><label for="phone">Phone <span class="opt">(optional)</span></label><input id="phone" type="tel" autocomplete="tel"></div>
+          <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
           <div class="checks">
-            <label class="check"><input type="checkbox" id="c_email"><span>I agree that Eversupport may email me about my mockup and my call.</span></label>
+            <label class="check"><input type="checkbox" id="c_email"><span>I agree that evrsprt may email me about my mockup and my call.</span></label>
             <label class="check" id="smsRow" hidden><input type="checkbox" id="c_sms"><span>Optional: text me appointment reminders and follow-ups. Message and data rates may apply. Reply STOP to opt out.</span></label>
           </div>
         </div>
 
-        <div class="block">
-          <h2 class="blk">About your business</h2>
-          <fieldset class="q">
-            <legend>What best describes you?</legend>
-            <div class="pills" id="typePills"></div>
-          </fieldset>
-          <div class="q">
-            <label class="qt" for="sell">What do you sell, in a sentence or two?</label>
-            <textarea id="sell" maxlength="400"></textarea>
-          </div>
-          <div class="q">
-            <label class="qt" for="customer">Who is your ideal customer?</label>
-            <input class="text" id="customer" maxlength="200">
-          </div>
-          <fieldset class="q">
-            <legend>How do customers find you today? <span class="opt">(choose any)</span></legend>
-            <div class="pills" id="foundPills"></div>
-          </fieldset>
-          <fieldset class="q">
-            <legend>What takes up most of your week? <span class="opt">(choose any)</span></legend>
-            <div class="pills" id="weekPills"></div>
-          </fieldset>
-          <fieldset class="q">
-            <legend>Where is your online presence now?</legend>
-            <div class="pills" id="presencePills"></div>
-          </fieldset>
-          <div class="q">
-            <label class="qt" for="feature">If your system could do one thing nobody else's does, what would it be? <span class="opt">(optional)</span></label>
-            <p class="hint">This becomes the custom feature in your mockup.</p>
-            <textarea id="feature" maxlength="400"></textarea>
-          </div>
+        <div class="grp">
+          <h2>Your business</h2>
+          <fieldset class="q"><legend>What best describes you?</legend><div class="pills" id="typePills"></div></fieldset>
+          <div class="q"><label class="qt" for="sell">What do you sell, in a sentence or two?</label><textarea id="sell" maxlength="400"></textarea></div>
+          <div class="q"><label class="qt" for="customer">Who is your ideal customer?</label><input id="customer" maxlength="200"></div>
+          <fieldset class="q"><legend>How do customers find you today? <span class="opt">(choose any)</span></legend><div class="pills" id="foundPills"></div></fieldset>
+          <fieldset class="q"><legend>What takes up most of your week? <span class="opt">(choose any)</span></legend><div class="pills" id="weekPills"></div></fieldset>
+          <fieldset class="q"><legend>Where is your online presence now?</legend><div class="pills" id="presencePills"></div></fieldset>
+          <div class="q"><label class="qt" for="feature">If your system could do one thing nobody else's does, what would it be? <span class="opt">(optional)</span></label><p class="hint">This becomes the custom feature in your mockup.</p><textarea id="feature" maxlength="400"></textarea></div>
         </div>
 
-        <p class="privacy">Your answers go to Eversupport, which prepares your mockup. They are not shared with ROLA's research or education programs and are not sold.</p>
+        <p class="note">Your answers go to evrsprt, which prepares your mockup. They are not shared with ROLA's research or education programs and are not sold.</p>
         <p class="err" id="err1" role="alert" hidden></p>
-        <div class="actions">
-          <p class="privacy">About 5 minutes. No payment details are asked for.</p>
-          <button class="btn btn-solid" type="submit" id="next1">Get my free mockup</button>
+        <div class="submit">
+          <button class="btn btn-gold" type="submit" id="next1">Get my free mockup</button>
+          <span class="note">About 5 minutes. No payment details.</span>
         </div>
       </form>
 
-      <div class="notice" id="screen3" hidden>
+      <div class="done" id="screen3" hidden>
         <h2>Your mockup is on its way.</h2>
         <p>To finalize your operating system and free landing page, book a call to ensure quality of build.</p>
         <div id="book"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="powered" aria-labelledby="pw">
-    <div class="wrap">
-      <img src="/images/eversupport-logo.webp" alt="Eversupport logo" width="900" height="745" loading="lazy">
-      <div>
-        <div class="eyebrow">Powered by Eversupport</div>
-        <h2 id="pw">Why this is built by Eversupport</h2>
-        <p>ROLA is a research and education company. Eversupport is a separate company that builds landing pages and operating systems for busy people, starting with founders and the athletes ROLA works with. ROLA makes the introduction, and Eversupport delivers the work.</p>
-        <p>Nothing here is tax, legal or financial advice.</p>
+    <aside class="bench" aria-label="Live mockup">
+      <div class="win">
+        <div class="tabs" role="tablist" aria-label="Mockup views">
+          <button class="tab" role="tab" id="tab-page" aria-selected="true" aria-controls="p-page">Page</button>
+          <button class="tab" role="tab" id="tab-sys" aria-selected="false" aria-controls="p-sys" tabindex="-1">System</button>
+          <button class="tab" role="tab" id="tab-spec" aria-selected="false" aria-controls="p-spec" tabindex="-1">Spec</button>
+          <span class="path">mockup/draft</span>
+        </div>
+
+        <div class="pane" id="p-page" role="tabpanel" aria-labelledby="tab-page">
+          <div class="wf">
+            <div class="wf-nav"><span class="wf-logo"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="push wf-cta">Book a call</span></div>
+            <div class="wf-hero">
+              <span class="wf-tag" id="pvType">your business type</span>
+              <h3 class="wf-h ph" id="pvSell">What you sell becomes your headline.</h3>
+              <p class="wf-p ph" id="pvCust">Your ideal customer goes here.</p>
+              <div class="wf-btns"><span class="wf-btn">Get started</span><span class="wf-btn ghost">See how it works</span></div>
+            </div>
+            <div class="wf-ch" id="pvFound" aria-label="Where customers find you"></div>
+            <div class="wf-cards"><div class="wf-card"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div><div class="wf-card"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div><div class="wf-card"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div></div>
+          </div>
+        </div>
+
+        <div class="pane" id="p-sys" role="tabpanel" aria-labelledby="tab-sys" hidden>
+          <div class="sys">
+            <div><h3>Lead capture</h3><div class="flow"><span>Landing page</span><i>to</i><span>Form</span><i>to</i><span>CRM</span><i>to</i><span>Booked call</span></div></div>
+            <div><h3>CRM pipeline</h3><div class="kan"><div class="col"><b>New</b><span class="bar"></span><span class="bar"></span></div><div class="col"><b>Contacted</b><span class="bar"></span></div><div class="col"><b>Booked</b><span class="bar"></span></div></div></div>
+            <div><h3>Work we would automate</h3><div class="autos" id="pvWeek"><span class="ph" style="font-size:14px">Pick what takes up your week.</span></div></div>
+            <div class="custom"><b>Custom feature</b><p class="ph" id="pvFeat">Your one thing nobody else does appears here.</p></div>
+          </div>
+        </div>
+
+        <div class="pane" id="p-spec" role="tabpanel" aria-labelledby="tab-spec" hidden>
+          <pre class="spec" id="pvSpec" aria-live="off">{}</pre>
+        </div>
       </div>
-    </div>
-  </section>
+
+      <ol class="log" id="log" aria-label="Progress">
+        <li data-s="wait" id="lg1"><b>Your details</b><small>waiting</small></li>
+        <li data-s="wait" id="lg2"><b>Business profile</b><small>waiting</small></li>
+        <li data-s="wait" id="lg3"><b>Mockup</b><small>not started</small></li>
+        <li data-s="wait" id="lg4"><b>Walkthrough call</b><small>after you submit</small></li>
+      </ol>
+    </aside>
+  </div>
 </main>
 
-<footer>
-  <div class="wrap">© 2026 ROLA · rolaglobal.com · <a href="/">Home</a> · <a href="/about">About</a></div>
+<footer class="foot">
+  <div class="wrap">
+    <p>evrsprt, also known as Eversupport, is a separate company from ROLA. ROLA introduces founders and athletes to evrsprt, and evrsprt delivers the work.</p>
+    <p>Nothing on this page is tax, legal or financial advice.</p>
+  </div>
 </footer>
 
 <script>
 (function () {
-  // Set these two when the lead destination and booking calendar are decided.
-  var ENDPOINT = '';     // e.g. '/api/mockup'. Leave empty for preview (nothing is sent).
-  var BOOKING_URL = 'https://calendar.app.google/ogVa31BxW5uHkXLB8'; // Google Calendar booking page. Put "evrsprt" in its description so these appointments are easy to tell apart.
+  // Set ENDPOINT when the lead destination is decided. While empty, nothing is sent and the preview banner shows.
+  var ENDPOINT = '';
+  // Google Calendar booking page. Put "evrsprt" in its description so these appointments are easy to tell apart.
+  var BOOKING_URL = 'https://calendar.app.google/ogVa31BxW5uHkXLB8';
 
   var TYPES = ['Coach or consultant', 'Clinic or wellness', 'Local service business', 'Founder or startup', 'Athlete-run business', 'Other'];
   var FOUND = ['Referrals', 'Social media', 'Google search', 'Paid ads', 'Events', 'Not sure'];
   var WEEK = ['Following up with leads', 'Scheduling', 'Invoicing and payments', 'Onboarding clients', 'Tracking who is who', 'Creating content', 'Something else'];
   var PRES = ['No page yet', 'A page that is out of date', 'A page that does not bring in leads'];
 
+  function g(id) { return document.getElementById(id); }
   function pills(id, opts, name, multi) {
-    var box = document.getElementById(id);
-    opts.forEach(function (o, i) {
+    var box = g(id);
+    opts.forEach(function (o) {
       var l = document.createElement('label'); l.className = 'pill';
-      var inp = document.createElement('input');
-      inp.type = multi ? 'checkbox' : 'radio'; inp.name = name; inp.value = o;
+      var i = document.createElement('input'); i.type = multi ? 'checkbox' : 'radio'; i.name = name; i.value = o;
       var s = document.createElement('span'); s.textContent = o;
-      l.appendChild(inp); l.appendChild(s); box.appendChild(l);
+      l.appendChild(i); l.appendChild(s); box.appendChild(l);
     });
   }
-  pills('typePills', TYPES, 'type', false);
-  pills('foundPills', FOUND, 'found', true);
-  pills('weekPills', WEEK, 'week', true);
-  pills('presencePills', PRES, 'presence', false);
+  pills('typePills', TYPES, 'type', false); pills('foundPills', FOUND, 'found', true);
+  pills('weekPills', WEEK, 'week', true); pills('presencePills', PRES, 'presence', false);
 
-  var s1 = document.getElementById('screen1'), s3 = document.getElementById('screen3');
-  if (!ENDPOINT) document.getElementById('previewBanner').hidden = false;
+  var form = g('screen1'), done = g('screen3'), submitted = false;
+  if (!ENDPOINT) g('previewBanner').hidden = false;
 
-  function vals(name) { return Array.prototype.map.call(document.querySelectorAll('input[name=' + name + ']:checked'), function (x) { return x.value; }); }
-  function err(id, msg) { var e = document.getElementById(id); e.textContent = msg; e.hidden = !msg; }
-  function g(id) { return document.getElementById(id); }
+  function vals(n) { return Array.prototype.map.call(document.querySelectorAll('input[name=' + n + ']:checked'), function (x) { return x.value; }); }
+  function err(m) { var e = g('err1'); e.textContent = m; e.hidden = !m; }
   var emailOk = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); };
   var hasPhone = function () { return g('phone').value.replace(/\D/g, '').length >= 10; };
 
-  // Text-reminder consent only appears once a phone number is entered.
+  // Tabs
+  var tabs = ['page', 'sys', 'spec'];
+  function pick(k) { tabs.forEach(function (t) { var on = t === k; g('tab-' + t).setAttribute('aria-selected', on); g('tab-' + t).tabIndex = on ? 0 : -1; g('p-' + t).hidden = !on; }); }
+  tabs.forEach(function (t, i) {
+    g('tab-' + t).addEventListener('click', function () { pick(t); });
+    g('tab-' + t).addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; pick(n); g('tab-' + n).focus();
+    });
+  });
+
+  function setText(id, val, ph) { var e = g(id); e.textContent = val || ph; e.classList.toggle('ph', !val); }
+  function refresh() {
+    var type = vals('type')[0] || '', sell = g('sell').value.trim(), cust = g('customer').value.trim(), feat = g('feature').value.trim();
+    var found = vals('found'), week = vals('week'), pres = vals('presence')[0] || '';
+    g('pvType').textContent = type ? type.toLowerCase() : 'your business type';
+    setText('pvSell', sell, 'What you sell becomes your headline.');
+    setText('pvCust', cust ? 'For ' + cust : '', 'Your ideal customer goes here.');
+    setText('pvFeat', feat, 'Your one thing nobody else does appears here.');
+    var fb = g('pvFound'); fb.textContent = '';
+    found.forEach(function (f) { var c = document.createElement('span'); c.className = 'chip'; c.textContent = f.toLowerCase(); fb.appendChild(c); });
+    var wb = g('pvWeek'); wb.textContent = '';
+    if (!week.length) { var p = document.createElement('span'); p.className = 'ph'; p.style.fontSize = '14px'; p.textContent = 'Pick what takes up your week.'; wb.appendChild(p); }
+    week.forEach(function (w) { var d = document.createElement('div'); d.className = 'auto'; d.textContent = w; wb.appendChild(d); });
+    var spec = {};
+    if (type) spec.business_type = type; if (sell) spec.sells = sell; if (cust) spec.ideal_customer = cust;
+    if (found.length) spec.found_by = found; if (week.length) spec.automate = week; if (pres) spec.online_presence = pres; if (feat) spec.custom_feature = feat;
+    g('pvSpec').textContent = JSON.stringify(spec, null, 2);
+    var d1 = g('name').value.trim() && emailOk(g('email').value.trim()) && g('c_email').checked, d2 = type && sell && pres;
+    function lg(id, on, a, b) { var li = g(id); li.dataset.s = on ? 'done' : 'wait'; li.querySelector('small').textContent = on ? a : b; }
+    lg('lg1', d1, 'saved', 'waiting'); lg('lg2', d2, 'captured', 'waiting');
+    lg('lg3', submitted, 'queued', d1 && d2 ? 'ready to send' : 'not started'); lg('lg4', submitted, 'ready to book', 'after you submit');
+  }
+  form.addEventListener('input', refresh); form.addEventListener('change', refresh);
   g('phone').addEventListener('input', function () { g('smsRow').hidden = !hasPhone(); if (!hasPhone()) g('c_sms').checked = false; });
 
   function contact() {
@@ -270,44 +343,41 @@ footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
       .then(function (r) { if (!r.ok) throw new Error(); });
   }
 
-  // Save the contact details as soon as they are complete, so a lead is kept even if the questions are not finished.
+  // Keep the lead as soon as contact details are complete, even if the questions are not finished.
   var early = false;
   function maybeEarly() {
     var c = contact();
     if (early || !c.name || !emailOk(c.email) || !c.consent_email || g('website').value) return;
-    early = true;
-    send(Object.assign({ stage: 'contact_only' }, c)).catch(function () { early = false; });
+    early = true; send(Object.assign({ stage: 'contact_only' }, c)).catch(function () { early = false; });
   }
   ['email', 'name'].forEach(function (id) { g(id).addEventListener('blur', maybeEarly); });
   g('c_email').addEventListener('change', maybeEarly);
 
-  s1.addEventListener('submit', function (e) {
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
     var c = contact();
-    if (!c.name) return err('err1', 'Enter your name.');
-    if (!emailOk(c.email)) return err('err1', 'Enter a valid email.');
-    if (g('phone').value.trim() && !hasPhone()) return err('err1', 'Enter a phone number with area code, or leave it blank.');
-    if (!c.consent_email) return err('err1', 'Please agree to email contact so we can send your mockup.');
-    var type = vals('type')[0], sell = g('sell').value.trim();
-    if (!type) return err('err1', 'Choose what best describes you.');
-    if (!sell) return err('err1', 'Tell us briefly what you sell.');
-    var pres = vals('presence')[0];
-    if (!pres) return err('err1', 'Choose where your online presence is now.');
-    err('err1', '');
-    var done = function () { g('next1').disabled = false; renderBooking(); s1.hidden = true; s3.hidden = false; g('start').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    if (g('website').value) { done(); return; }
+    if (!c.name) return err('Enter your name.');
+    if (!emailOk(c.email)) return err('Enter a valid email.');
+    if (g('phone').value.trim() && !hasPhone()) return err('Enter a phone number with area code, or leave it blank.');
+    if (!c.consent_email) return err('Agree to email contact so we can send your mockup.');
+    var type = vals('type')[0], sell = g('sell').value.trim(), pres = vals('presence')[0];
+    if (!type) return err('Choose what best describes you.');
+    if (!sell) return err('Tell us briefly what you sell.');
+    if (!pres) return err('Choose where your online presence is now.');
+    err('');
+    var finish = function () {
+      submitted = true; refresh(); g('next1').disabled = false; pick('spec');
+      var b = g('book'); b.textContent = '';
+      if (BOOKING_URL) { var a = document.createElement('a'); a.className = 'btn btn-gold'; a.href = BOOKING_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Book your evrsprt call'; b.appendChild(a); }
+      form.hidden = true; done.hidden = false; g('start').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    if (g('website').value) { finish(); return; }
     var body = Object.assign({ stage: 'complete', business_type: type, sells: sell, customer: g('customer').value.trim(),
       found_by: vals('found'), week: vals('week'), presence: pres, feature: g('feature').value.trim() }, c);
     g('next1').disabled = true;
-    send(body).then(done).catch(function () { g('next1').disabled = false; err('err1', 'Something went wrong. Please try again.'); });
+    send(body).then(finish).catch(function () { g('next1').disabled = false; err('Something went wrong. Try again.'); });
   });
-
-  function renderBooking() {
-    var b = document.getElementById('book'); b.textContent = '';
-    if (!BOOKING_URL) return;
-    var a = document.createElement('a'); a.className = 'btn btn-solid'; a.href = BOOKING_URL; a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = 'Book your evrsprt call'; b.appendChild(a);
-  }
+  refresh();
 })();
 </script>
 </body>
