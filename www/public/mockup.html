@@ -85,8 +85,6 @@ body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-
 .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
 .notice { text-align:center; display:grid; gap:16px; justify-items:center; }
 .notice h2 { font-size:30px; font-weight:700; } .notice p { margin:0; color:var(--muted); max-width:56ch; }
-.book { width:100%; min-height:560px; border:1px solid var(--rule); background:var(--soft); display:grid; place-items:center; padding:24px; color:var(--muted); }
-.book iframe { width:100%; height:640px; border:0; }
 /* Powered by */
 .powered { background:#000; color:#fff; padding-block:56px; }
 .powered .wrap { display:grid; grid-template-columns:240px minmax(0,1fr); gap:40px; align-items:center; max-width:960px; }
@@ -116,7 +114,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
   </div>
 </header>
 
-<div class="preview" id="previewBanner" hidden>Preview: answers are not being saved or sent yet. The booking calendar is a placeholder.</div>
+<div class="preview" id="previewBanner" hidden>Preview: answers are not being saved or sent yet.</div>
 
 <main>
   <section class="head" aria-labelledby="t">
@@ -201,8 +199,8 @@ footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
 
       <div class="notice" id="screen3" hidden>
         <h2>Your mockup is being prepared.</h2>
-        <p>Pick a time and we will walk you through it. If you cannot book now, we will email it within 2 business days and you can book a walkthrough from there.</p>
-        <div class="book" id="book"><span>The booking calendar will appear here.</span></div>
+        <p>Pick a time for your evrsprt walkthrough and we will walk you through it. If you cannot book now, we will email it within 2 business days and you can book a walkthrough from there.</p>
+        <div id="book"></div>
       </div>
     </div>
   </section>
@@ -228,7 +226,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
 (function () {
   // Set these two when the lead destination and booking calendar are decided.
   var ENDPOINT = '';     // e.g. '/api/mockup'. Leave empty for preview (nothing is sent).
-  var BOOKING_URL = '';  // Embeddable booking page URL (Google Calendar, Cal.com or Calendly).
+  var BOOKING_URL = 'https://calendar.app.google/ogVa31BxW5uHkXLB8'; // Google Calendar booking page. Put "evrsprt" in its description so these appointments are easy to tell apart.
 
   var TYPES = ['Coach or consultant', 'Clinic or wellness', 'Local service business', 'Founder or startup', 'Athlete-run business', 'Other'];
   var FOUND = ['Referrals', 'Social media', 'Google search', 'Paid ads', 'Events', 'Not sure'];
@@ -296,9 +294,10 @@ footer a { text-decoration:none; } footer a:hover { color:var(--ink); }
   });
 
   function renderBooking() {
-    if (!BOOKING_URL) return;
     var b = document.getElementById('book'); b.textContent = '';
-    var f = document.createElement('iframe'); f.src = BOOKING_URL; f.title = 'Book your walkthrough'; b.appendChild(f);
+    if (!BOOKING_URL) return;
+    var a = document.createElement('a'); a.className = 'btn btn-solid'; a.href = BOOKING_URL; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Book your evrsprt walkthrough'; b.appendChild(a);
   }
 })();
 </script>
